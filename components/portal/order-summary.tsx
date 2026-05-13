@@ -230,19 +230,24 @@ function OverviewTab({
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  Fulfillment Progress
+                  Line Items
                 </CardTitle>
-                <span className="text-sm text-muted-foreground">
-                  {orderData.fulfillment.fullyShippedLines} of {orderData.fulfillment.totalLines} lines fully shipped
-                </span>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={onNavigateToLineItems}
+                  className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5 -mr-2"
+                >
+                  View all
+                </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
                 <p className="text-3xl font-semibold text-foreground">
-                  {orderData.fulfillment.shippedUnits}
+                  {fullyShipped}
                   <span className="text-lg font-normal text-muted-foreground ml-1">
-                    of {orderData.fulfillment.totalUnits} units in transit or delivered
+                    of {orderData.lineItems.length} lines shipped
                   </span>
                 </p>
               </div>
@@ -251,11 +256,11 @@ function OverviewTab({
               <div className="h-3 rounded-full bg-muted overflow-hidden flex">
                 <div 
                   className="bg-brand-blue transition-all" 
-                  style={{ width: `${(orderData.fulfillment.shippedUnits / orderData.fulfillment.totalUnits) * 100}%` }}
+                  style={{ width: `${(fullyShipped / orderData.lineItems.length) * 100}%` }}
                 />
                 <div 
                   className="bg-brand-orange transition-all" 
-                  style={{ width: `${(orderData.fulfillment.partiallyShippedUnits / orderData.fulfillment.totalUnits) * 100}%` }}
+                  style={{ width: `${(partiallyShipped / orderData.lineItems.length) * 100}%` }}
                 />
               </div>
               
@@ -263,45 +268,16 @@ function OverviewTab({
               <div className="flex items-center gap-6 text-sm">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-brand-blue" />
-                  <span className="text-muted-foreground">Shipped {orderData.fulfillment.shippedUnits}</span>
+                  <span className="text-muted-foreground">Shipped {fullyShipped}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-brand-orange" />
-                  <span className="text-muted-foreground">Partially shipped {orderData.fulfillment.partiallyShippedUnits}</span>
+                  <span className="text-muted-foreground">Partial {partiallyShipped}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
-                  <span className="text-muted-foreground">Processing {orderData.fulfillment.processingUnits}</span>
+                  <span className="text-muted-foreground">Processing {processing}</span>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Line Items Summary */}
-          <Card className="border-0 shadow-sm">
-            <CardContent className="py-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
-                    <Package className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground">{orderData.lineItems.length} line items</p>
-                    <p className="text-sm text-muted-foreground">
-                      {fullyShipped > 0 && <span>{fullyShipped} shipped</span>}
-                      {partiallyShipped > 0 && <span>{fullyShipped > 0 ? ", " : ""}{partiallyShipped} partial</span>}
-                      {processing > 0 && <span>{(fullyShipped > 0 || partiallyShipped > 0) ? ", " : ""}{processing} processing</span>}
-                    </p>
-                  </div>
-                </div>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={onNavigateToLineItems}
-                  className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5"
-                >
-                  View details
-                </Button>
               </div>
             </CardContent>
           </Card>

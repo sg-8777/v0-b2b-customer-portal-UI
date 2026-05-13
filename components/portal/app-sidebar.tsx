@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation"
 import { useState } from "react"
 import {
   Package,
-  Truck,
   FileText,
   HelpCircle,
   LogOut,
@@ -28,11 +27,6 @@ const mainNavItems = [
     title: "Orders",
     href: "/",
     icon: Package,
-  },
-  {
-    title: "Shipments",
-    href: "/shipments",
-    icon: Truck,
   },
   {
     title: "Documents",

@@ -114,6 +114,11 @@ const orderData = {
         { line: 3, description: '4" Custom welded fitting', qty: 12, note: "12 of 20" },
         { line: 5, description: "Pipe support brackets", qty: 30 },
       ],
+      documents: [
+        { name: "Packing list", type: "PDF" },
+        { name: "Bill of lading", type: "PDF" },
+      ],
+      trackingUrl: "https://www.fedex.com/fedextrack/?trknbr=774122089043",
     },
     {
       id: "2",
@@ -131,6 +136,8 @@ const orderData = {
         { line: 3, description: '4" Custom welded fitting', qty: 8, note: "remaining" },
         { line: 4, description: '6" Custom flange assembly', qty: 6 },
       ],
+      documents: [],
+      trackingUrl: "",
     },
   ],
   
@@ -179,21 +186,27 @@ function getStatusBadge(status: string) {
   }
 }
 
-function ShipmentBadge({ shipmentId, qty, orderId }: { shipmentId: string; qty: number; orderId: string }) {
-  // Extract the shipment number from the ID (e.g., "S1" -> "1")
-  const shipmentNumber = shipmentId.replace("S", "")
+function ShipmentBadge({ 
+  shipmentId, 
+  qty, 
+  onNavigateToShipment 
+}: { 
+  shipmentId: string
+  qty: number
+  onNavigateToShipment: (shipmentId: string) => void 
+}) {
   return (
-    <Link 
-      href={`/shipments/${shipmentNumber}`}
+    <button 
+      onClick={() => onNavigateToShipment(shipmentId)}
       className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/20 transition-colors"
     >
       <Truck className="h-3 w-3 mr-1" />
       {shipmentId}-{qty}
-    </Link>
+    </button>
   )
 }
 
-function OverviewTab() {
+function OverviewTab({ onNavigateToShipments }: { onNavigateToShipments: () => void }) {
   const nextShipment = orderData.shipments.find(s => s.status === "in_transit")
   const progress = (orderData.fulfillment.shippedUnits / orderData.fulfillment.totalUnits) * 100
   
@@ -213,11 +226,13 @@ function OverviewTab() {
               </p>
             </div>
           </div>
-          <Link href={`/shipments/${nextShipment.id}`}>
-            <Button variant="ghost" className="text-white hover:bg-white/10 gap-1">
-              Track <ExternalLink className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button 
+            variant="ghost" 
+            className="text-white hover:bg-white/10 gap-1"
+            onClick={onNavigateToShipments}
+          >
+            Track <ExternalLink className="h-4 w-4" />
+          </Button>
         </div>
       )}
 
@@ -349,10 +364,10 @@ function OverviewTab() {
             </CardHeader>
             <CardContent className="space-y-4">
               {orderData.shipments.map((shipment) => (
-                <Link 
+                <button 
                   key={shipment.id} 
-                  href={`/shipments/${shipment.id}`}
-                  className="block p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
+                  onClick={onNavigateToShipments}
+                  className="block w-full text-left p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
                 >
                   <div className="flex items-start justify-between mb-1">
                     <p className="font-medium text-foreground">Shipment {shipment.number}</p>
@@ -365,7 +380,7 @@ function OverviewTab() {
                     {shipment.shippedDate ? `Shipped ${shipment.shippedDate} · ` : ""}
                     ETA {shipment.eta}
                   </p>
-                </Link>
+                </button>
               ))}
             </CardContent>
           </Card>
@@ -412,7 +427,7 @@ function OverviewTab() {
   )
 }
 
-function LineItemsTab() {
+function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmentId: string) => void }) {
   return (
     <Card className="border-0 shadow-sm">
       <CardContent className="p-0">
@@ -449,7 +464,12 @@ function LineItemsTab() {
                   {item.shipments.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {item.shipments.map((s, idx) => (
-                        <ShipmentBadge key={idx} shipmentId={s.id} qty={s.qty} orderId={orderData.id} />
+                        <ShipmentBadge 
+                          key={idx} 
+                          shipmentId={s.id} 
+                          qty={s.qty} 
+                          onNavigateToShipment={onNavigateToShipment} 
+                        />
                       ))}
                     </div>
                   ) : (
@@ -555,32 +575,57 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             </Table>
           </div>
           
-          <div className="mt-4 flex justify-end gap-2">
-            <Link href={`/shipments/${shipment.id}`}>
-              <Button variant="outline" className="gap-2">
-                View details
-              </Button>
-            </Link>
-            {shipment.trackingNumber && (
-              <Link href={`/shipments/${shipment.id}`}>
+          {/* Documents Section */}
+          {shipment.documents && shipment.documents.length > 0 && (
+            <div className="mt-6 pt-4 border-t">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Documents</p>
+              <div className="space-y-2">
+                {shipment.documents.map((doc, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center">
+                        <FileText className="h-4 w-4 text-red-600" />
+                      </div>
+                      <span className="text-sm font-medium text-foreground">{doc.name}</span>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100">
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {shipment.trackingNumber && shipment.trackingUrl && (
+            <div className="mt-4 flex justify-end">
+              <a href={shipment.trackingUrl} target="_blank" rel="noopener noreferrer">
                 <Button className="bg-brand-blue hover:bg-brand-blue/90 gap-2">
                   <Truck className="h-4 w-4" />
                   Track shipment
+                  <ExternalLink className="h-4 w-4" />
                 </Button>
-              </Link>
-            )}
-          </div>
+              </a>
+            </div>
+          )}
         </div>
       )}
     </Card>
   )
 }
 
-function ShipmentsTab() {
+function ShipmentsTab({ expandedShipmentId }: { expandedShipmentId: string | null }) {
   return (
     <div className="space-y-4">
       {orderData.shipments.map((shipment, index) => (
-        <ShipmentCard key={shipment.id} shipment={shipment} defaultExpanded={index === 0} />
+        <ShipmentCard 
+          key={shipment.id} 
+          shipment={shipment} 
+          defaultExpanded={expandedShipmentId ? shipment.id === expandedShipmentId : index === 0} 
+        />
       ))}
     </div>
   )
@@ -636,6 +681,18 @@ function ActivityTab() {
 
 export function OrderSummary({ orderId }: OrderSummaryProps) {
   const [activeTab, setActiveTab] = useState("overview")
+  const [expandedShipmentId, setExpandedShipmentId] = useState<string | null>(null)
+
+  const handleNavigateToShipments = () => {
+    setActiveTab("shipments")
+  }
+
+  const handleNavigateToShipment = (shipmentId: string) => {
+    // Convert "S1" to "1" format
+    const normalizedId = shipmentId.replace("S", "")
+    setExpandedShipmentId(normalizedId)
+    setActiveTab("shipments")
+  }
 
   return (
     <div className="space-y-6">
@@ -696,9 +753,9 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
 
       {/* Tab Content */}
       <div>
-        {activeTab === "overview" && <OverviewTab />}
-        {activeTab === "line-items" && <LineItemsTab />}
-        {activeTab === "shipments" && <ShipmentsTab />}
+        {activeTab === "overview" && <OverviewTab onNavigateToShipments={handleNavigateToShipments} />}
+        {activeTab === "line-items" && <LineItemsTab onNavigateToShipment={handleNavigateToShipment} />}
+        {activeTab === "shipments" && <ShipmentsTab expandedShipmentId={expandedShipmentId} />}
         {activeTab === "documents" && <DocumentsTab />}
         {activeTab === "activity" && <ActivityTab />}
       </div>

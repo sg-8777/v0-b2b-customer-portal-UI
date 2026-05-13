@@ -109,10 +109,10 @@ const orderData = {
       shippedDate: "Fri, May 8, 2026",
       eta: "Tue, May 19, 2026",
       contents: [
-        { line: 1, description: '3" SCH40 PVC pipe', qty: 50 },
-        { line: 2, description: '4" SCH40 PVC pipe', qty: 40 },
-        { line: 3, description: '4" Custom welded fitting', qty: 12, note: "12 of 20" },
-        { line: 5, description: "Pipe support brackets", qty: 30 },
+        { line: 1, description: '3" SCH40 PVC pipe', qty: 50, uom: "ft" },
+        { line: 2, description: '4" SCH40 PVC pipe', qty: 40, uom: "ft" },
+        { line: 3, description: '4" Custom welded fitting', qty: 12, uom: "ea", note: "12 of 20" },
+        { line: 5, description: "Pipe support brackets", qty: 30, uom: "ea" },
       ],
       documents: [
         { name: "Packing list", type: "PDF" },
@@ -133,8 +133,8 @@ const orderData = {
       eta: "~ May 27",
       description: "Awaiting fabrication",
       contents: [
-        { line: 3, description: '4" Custom welded fitting', qty: 8, note: "remaining" },
-        { line: 4, description: '6" Custom flange assembly', qty: 6 },
+        { line: 3, description: '4" Custom welded fitting', qty: 8, uom: "ea", note: "remaining" },
+        { line: 4, description: '6" Custom flange assembly', qty: 6, uom: "ea" },
       ],
       documents: [],
       trackingUrl: "",
@@ -559,29 +559,33 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
           {/* Contents Table */}
           <div className="mt-4">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Contents</p>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="text-xs font-medium text-muted-foreground w-12">Line</TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">Description</TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground text-right">Qty on truck</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {shipment.contents.map((item, idx) => (
-                  <TableRow key={idx} className="hover:bg-transparent">
-                    <TableCell className="text-muted-foreground">{item.line}</TableCell>
-                    <TableCell className="text-foreground">
-                      {item.description}
-                      {item.note && (
-                        <span className="text-brand-orange ml-1">({item.note})</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right font-medium">{item.qty}</TableCell>
+            <div className="max-w-xl">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="text-xs font-medium text-muted-foreground w-12">Line</TableHead>
+                    <TableHead className="text-xs font-medium text-muted-foreground">Description</TableHead>
+                    <TableHead className="text-xs font-medium text-muted-foreground text-right w-20">Qty</TableHead>
+                    <TableHead className="text-xs font-medium text-muted-foreground w-12">UoM</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {shipment.contents.map((item, idx) => (
+                    <TableRow key={idx} className="hover:bg-transparent">
+                      <TableCell className="text-muted-foreground">{item.line}</TableCell>
+                      <TableCell className="text-foreground">
+                        {item.description}
+                        {item.note && (
+                          <span className="text-brand-orange ml-1">({item.note})</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right font-medium">{item.qty}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.uom}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </div>
           
           {/* Documents Section */}

@@ -1,49 +1,28 @@
 "use client"
 
-import { usePathname } from "next/navigation"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
 import { Bell, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
-const tabs = [
-  { name: "Dashboard", href: "/" },
-  { name: "Orders", href: "/orders" },
-  { name: "Tracking", href: "/tracking" },
-  { name: "Documents", href: "/documents" },
-]
+interface TopNavigationProps {
+  title?: string
+  subtitle?: string
+}
 
-export function TopNavigation() {
-  const pathname = usePathname()
-
+export function TopNavigation({ title, subtitle }: TopNavigationProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-card">
       <div className="flex h-16 items-center justify-between px-6">
-        {/* Tabs */}
-        <nav className="flex items-center gap-1">
-          {tabs.map((tab) => {
-            const isActive = pathname === tab.href
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={cn(
-                  "relative px-4 py-2 text-sm font-medium transition-colors rounded-lg",
-                  isActive
-                    ? "text-brand-blue"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                )}
-              >
-                {tab.name}
-                {isActive && (
-                  <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-brand-blue rounded-full" />
-                )}
-              </Link>
-            )
-          })}
-        </nav>
+        {/* Page Title */}
+        <div>
+          {title && (
+            <h1 className="text-lg font-semibold text-foreground">{title}</h1>
+          )}
+          {subtitle && (
+            <p className="text-sm text-muted-foreground">{subtitle}</p>
+          )}
+        </div>
 
         {/* Right Section */}
         <div className="flex items-center gap-4">

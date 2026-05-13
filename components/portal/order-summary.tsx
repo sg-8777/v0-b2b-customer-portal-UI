@@ -464,15 +464,19 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
   
   return (
-    <Card className="border-0 shadow-sm overflow-hidden">
-      <div 
-        className="p-4 cursor-pointer hover:bg-muted/50"
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+    <Card 
+      className={cn(
+        "border-0 shadow-sm overflow-hidden cursor-pointer transition-colors",
+        !isExpanded && "hover:bg-muted/30"
+      )}
+      onClick={() => setIsExpanded(!isExpanded)}
+    >
+      <div className="p-4">
+        <div className="flex items-center justify-between gap-4">
+          {/* Left: Icon + Shipment info */}
+          <div className="flex items-center gap-3">
             <div className={cn(
-              "h-10 w-10 rounded-full flex items-center justify-center",
+              "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
               shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
             )}>
               {shipment.status === "in_transit" ? (
@@ -481,45 +485,42 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
                 <Clock className="h-5 w-5 text-muted-foreground" />
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
-                {getStatusBadge(shipment.status)}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {shipment.carrier} · {shipment.units} units across {shipment.lineCount} lines
-              </p>
+            <div className="flex items-center gap-2">
+              <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
+              {getStatusBadge(shipment.status)}
             </div>
           </div>
-          <Button variant="ghost" size="icon">
-            {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
-          </Button>
-        </div>
-        
-        {/* Collapsed summary info */}
-        {!isExpanded && (
-          <div className="flex items-center gap-6 mt-3 ml-14 text-sm">
+          
+          {/* Right: Key details + Track + Chevron */}
+          <div className="flex items-center gap-4 text-sm">
+            <span className="text-muted-foreground hidden sm:inline">
+              {shipment.carrier}
+            </span>
             {shipment.shippedDate && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <span className="font-medium text-foreground">Shipped:</span> {shipment.shippedDate}
-              </div>
+              <span className="text-muted-foreground hidden md:inline">
+                Shipped {shipment.shippedDate}
+              </span>
             )}
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="font-medium text-foreground">ETA:</span> {shipment.eta}
-            </div>
+            <span className="text-muted-foreground">
+              ETA {shipment.eta}
+            </span>
             {shipment.trackingNumber && shipment.trackingUrl && (
               <a 
                 href={shipment.trackingUrl} 
                 target="_blank" 
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="flex items-center gap-1 text-brand-blue hover:underline"
+                className="flex items-center gap-1 text-brand-blue hover:underline font-medium"
               >
                 Track <ExternalLink className="h-3 w-3" />
               </a>
             )}
+            <ChevronDown className={cn(
+              "h-5 w-5 text-muted-foreground transition-transform shrink-0",
+              isExpanded && "rotate-180"
+            )} />
           </div>
-        )}
+        </div>
       </div>
       
       {isExpanded && (

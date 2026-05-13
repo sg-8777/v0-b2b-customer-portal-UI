@@ -179,12 +179,17 @@ function getStatusBadge(status: string) {
   }
 }
 
-function ShipmentBadge({ shipmentId, qty }: { shipmentId: string; qty: number }) {
+function ShipmentBadge({ shipmentId, qty, orderId }: { shipmentId: string; qty: number; orderId: string }) {
+  // Extract the shipment number from the ID (e.g., "S1" -> "1")
+  const shipmentNumber = shipmentId.replace("S", "")
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+    <Link 
+      href={`/shipments/${shipmentNumber}`}
+      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/20 transition-colors"
+    >
       <Truck className="h-3 w-3 mr-1" />
       {shipmentId}-{qty}
-    </span>
+    </Link>
   )
 }
 
@@ -208,9 +213,11 @@ function OverviewTab() {
               </p>
             </div>
           </div>
-          <Button variant="ghost" className="text-white hover:bg-white/10 gap-1">
-            Track <ExternalLink className="h-4 w-4" />
-          </Button>
+          <Link href={`/shipments/${nextShipment.id}`}>
+            <Button variant="ghost" className="text-white hover:bg-white/10 gap-1">
+              Track <ExternalLink className="h-4 w-4" />
+            </Button>
+          </Link>
         </div>
       )}
 
@@ -342,7 +349,11 @@ function OverviewTab() {
             </CardHeader>
             <CardContent className="space-y-4">
               {orderData.shipments.map((shipment) => (
-                <div key={shipment.id} className="p-3 rounded-lg bg-muted/50">
+                <Link 
+                  key={shipment.id} 
+                  href={`/shipments/${shipment.id}`}
+                  className="block p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
+                >
                   <div className="flex items-start justify-between mb-1">
                     <p className="font-medium text-foreground">Shipment {shipment.number}</p>
                     {getStatusBadge(shipment.status)}
@@ -354,7 +365,7 @@ function OverviewTab() {
                     {shipment.shippedDate ? `Shipped ${shipment.shippedDate} · ` : ""}
                     ETA {shipment.eta}
                   </p>
-                </div>
+                </Link>
               ))}
             </CardContent>
           </Card>
@@ -438,7 +449,7 @@ function LineItemsTab() {
                   {item.shipments.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {item.shipments.map((s, idx) => (
-                        <ShipmentBadge key={idx} shipmentId={s.id} qty={s.qty} />
+                        <ShipmentBadge key={idx} shipmentId={s.id} qty={s.qty} orderId={orderData.id} />
                       ))}
                     </div>
                   ) : (
@@ -544,15 +555,21 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             </Table>
           </div>
           
-          {shipment.trackingNumber && (
-            <div className="mt-4 flex justify-end">
-              <Button className="bg-brand-blue hover:bg-brand-blue/90 gap-2">
-                <Truck className="h-4 w-4" />
-                Tracking information
-                <ExternalLink className="h-4 w-4" />
+          <div className="mt-4 flex justify-end gap-2">
+            <Link href={`/shipments/${shipment.id}`}>
+              <Button variant="outline" className="gap-2">
+                View details
               </Button>
-            </div>
-          )}
+            </Link>
+            {shipment.trackingNumber && (
+              <Link href={`/shipments/${shipment.id}`}>
+                <Button className="bg-brand-blue hover:bg-brand-blue/90 gap-2">
+                  <Truck className="h-4 w-4" />
+                  Track shipment
+                </Button>
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </Card>

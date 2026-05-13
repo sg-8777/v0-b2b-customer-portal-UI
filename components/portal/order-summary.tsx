@@ -1,28 +1,25 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
   Package,
   Truck,
-  CheckCircle2,
-  Clock,
-  MapPin,
   FileText,
   Download,
-  Calendar,
-  User,
-  Building2,
-  Phone,
-  Mail,
-  ClipboardList,
-  Box,
+  MapPin,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
 import {
   Table,
   TableBody,
@@ -36,461 +33,657 @@ interface OrderSummaryProps {
   orderId: string
 }
 
-// Mock order data
+// Mock order data based on the mockups
 const orderData = {
-  id: "1",
-  orderNumber: "ORD-2024-001",
-  poNumber: "PO-45678",
-  orderDate: "January 15, 2024",
-  status: "shipped" as const,
-  estimatedDelivery: "January 22, 2024",
-  shippedDate: "January 17, 2024",
-  trackingNumber: "1Z999AA10123456784",
-  carrier: "UPS Ground",
+  id: "SO-0845",
+  poNumber: "PO-23488",
+  projectName: "Crestline pipeline phase 2",
+  orderDate: "Apr 28, 2026",
+  status: "partially_shipped" as const,
   
-  // Customer info
-  customer: {
-    name: "John Smith",
-    email: "john.smith@acme.com",
-    phone: "(555) 123-4567",
-    company: "Acme Corporation",
-  },
-  
-  // Shipping address
-  shippingAddress: {
-    name: "Acme Corporation",
-    street: "123 Industrial Parkway",
-    city: "Austin",
+  // Ship To address
+  shipTo: {
+    company: "Crestline Industrial",
+    street: "1840 Industrial Pkwy",
+    city: "Houston",
     state: "TX",
-    zip: "78701",
-    country: "United States",
+    zip: "77032",
+    attn: "receiving",
   },
   
-  // Billing address
-  billingAddress: {
-    name: "Acme Corporation",
-    street: "123 Industrial Parkway",
-    city: "Austin",
-    state: "TX",
-    zip: "78701",
-    country: "United States",
-  },
+  // Line items with shipment info
+  lineItems: [
+    {
+      id: 1,
+      description: '3" SCH40 PVC pipe',
+      qtyOrdered: 50,
+      qtyShipped: 50,
+      status: "shipped" as const,
+      shipments: [{ id: "S1", qty: 50 }],
+    },
+    {
+      id: 2,
+      description: '4" SCH40 PVC pipe',
+      qtyOrdered: 40,
+      qtyShipped: 40,
+      status: "shipped" as const,
+      shipments: [{ id: "S1", qty: 40 }],
+    },
+    {
+      id: 3,
+      description: '4" Custom welded fitting',
+      qtyOrdered: 20,
+      qtyShipped: 12,
+      status: "partially_shipped" as const,
+      shipments: [{ id: "S1", qty: 12 }, { id: "S2", qty: 8 }],
+    },
+    {
+      id: 4,
+      description: '6" Custom flange assembly',
+      qtyOrdered: 6,
+      qtyShipped: 0,
+      status: "processing" as const,
+      shipments: [],
+    },
+    {
+      id: 5,
+      description: "Pipe support brackets",
+      qtyOrdered: 30,
+      qtyShipped: 30,
+      status: "shipped" as const,
+      shipments: [{ id: "S1", qty: 30 }],
+    },
+  ],
   
-  // Order items
-  items: [
+  // Shipments
+  shipments: [
     {
       id: "1",
-      sku: "CC-PIPE-001",
-      name: "Industrial Steel Pipe - 4 inch",
-      quantity: 50,
-      unitPrice: "$45.00",
-      total: "$2,250.00",
+      number: "#1",
+      status: "in_transit" as const,
+      carrier: "FedEx Freight",
+      carrierService: "FedEx Freight Priority",
+      trackingNumber: "7741 2208 9043",
+      units: 132,
+      lineCount: 4,
+      shippedDate: "Fri, May 8, 2026",
+      eta: "Tue, May 19, 2026",
+      contents: [
+        { line: 1, description: '3" SCH40 PVC pipe', qty: 50 },
+        { line: 2, description: '4" SCH40 PVC pipe', qty: 40 },
+        { line: 3, description: '4" Custom welded fitting', qty: 12, note: "12 of 20" },
+        { line: 5, description: "Pipe support brackets", qty: 30 },
+      ],
     },
     {
       id: "2",
-      sku: "CC-VALVE-002",
-      name: "Ball Valve - Brass 2 inch",
-      quantity: 25,
-      unitPrice: "$32.00",
-      total: "$800.00",
-    },
-    {
-      id: "3",
-      sku: "CC-FIT-003",
-      name: "Elbow Fitting - 90° Steel",
-      quantity: 100,
-      unitPrice: "$8.50",
-      total: "$850.00",
-    },
-    {
-      id: "4",
-      sku: "CC-SEAL-004",
-      name: "Gasket Seal Kit - Industrial",
-      quantity: 20,
-      unitPrice: "$17.50",
-      total: "$350.00",
+      number: "#2",
+      status: "scheduled" as const,
+      carrier: "Carrier TBD",
+      carrierService: "",
+      trackingNumber: "",
+      units: 14,
+      lineCount: 2,
+      shippedDate: "",
+      eta: "~ May 27",
+      description: "Awaiting fabrication",
+      contents: [
+        { line: 3, description: '4" Custom welded fitting', qty: 8, note: "remaining" },
+        { line: 4, description: '6" Custom flange assembly', qty: 6 },
+      ],
     },
   ],
-  
-  // Order totals
-  subtotal: "$4,250.00",
-  shipping: "$0.00",
-  tax: "$340.00",
-  total: "$4,590.00",
   
   // Documents
   documents: [
-    { name: "Invoice #INV-2024-001", type: "PDF" },
-    { name: "Packing Slip", type: "PDF" },
-    { name: "Certificate of Conformance", type: "PDF" },
+    { name: "Bill of lading", type: "PDF", isNew: true },
+    { name: "Shop drawing rev 3", type: "PDF", isNew: false },
+    { name: "Purchase order", type: "PDF", isNew: false },
   ],
+  
+  // Fulfillment summary
+  fulfillment: {
+    totalLines: 5,
+    fullyShippedLines: 3,
+    totalUnits: 146,
+    shippedUnits: 132,
+    partiallyShippedUnits: 8,
+    processingUnits: 6,
+  },
 }
 
-const fulfillmentSteps = [
-  {
-    id: 1,
-    title: "Order Placed",
-    description: "January 15, 2024 at 2:34 PM",
-    status: "completed" as const,
-    icon: ClipboardList,
-  },
-  {
-    id: 2,
-    title: "Processing",
-    description: "January 16, 2024",
-    status: "completed" as const,
-    icon: Package,
-  },
-  {
-    id: 3,
-    title: "Shipped",
-    description: "January 17, 2024",
-    status: "current" as const,
-    icon: Truck,
-  },
-  {
-    id: 4,
-    title: "Delivered",
-    description: "Est. January 22, 2024",
-    status: "upcoming" as const,
-    icon: CheckCircle2,
-  },
+const tabs = [
+  { id: "overview", label: "Overview" },
+  { id: "line-items", label: "Line Items", count: orderData.lineItems.length },
+  { id: "shipments", label: "Shipments", count: orderData.shipments.length },
+  { id: "documents", label: "Documents", count: orderData.documents.length, hasNew: true },
+  { id: "activity", label: "Activity" },
 ]
 
-export function OrderSummary({ orderId }: OrderSummaryProps) {
+function getStatusBadge(status: string) {
+  switch (status) {
+    case "shipped":
+      return <Badge className="bg-brand-blue/10 text-brand-blue border-brand-blue/20">Shipped</Badge>
+    case "partially_shipped":
+      return <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">Partially shipped</Badge>
+    case "processing":
+      return <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">Processing</Badge>
+    case "in_transit":
+      return <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">In transit</Badge>
+    case "scheduled":
+      return <Badge className="bg-muted text-muted-foreground border-border">Scheduled</Badge>
+    case "delivered":
+      return <Badge className="bg-brand-teal/10 text-brand-teal border-brand-teal/20">Delivered</Badge>
+    default:
+      return null
+  }
+}
+
+function ShipmentBadge({ shipmentId, qty }: { shipmentId: string; qty: number }) {
+  return (
+    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+      <Truck className="h-3 w-3 mr-1" />
+      {shipmentId}-{qty}
+    </span>
+  )
+}
+
+function OverviewTab() {
+  const nextShipment = orderData.shipments.find(s => s.status === "in_transit")
+  const progress = (orderData.fulfillment.shippedUnits / orderData.fulfillment.totalUnits) * 100
+  
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/">
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-semibold text-foreground">
-                {orderData.orderNumber}
-              </h1>
-              <Badge className="bg-brand-blue/10 text-brand-blue border-brand-blue/20 gap-1.5">
-                <Truck className="h-3 w-3" />
-                Shipped
-              </Badge>
+      {/* Next Arrival Banner */}
+      {nextShipment && (
+        <div className="flex items-center justify-between p-4 rounded-lg bg-brand-navy text-white">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-brand-blue flex items-center justify-center">
+              <Truck className="h-5 w-5" />
             </div>
-            <p className="text-muted-foreground mt-1">
-              PO: {orderData.poNumber} | Ordered on {orderData.orderDate}
-            </p>
+            <div>
+              <p className="text-xs text-slate-300 uppercase tracking-wider font-medium">Next Arrival</p>
+              <p className="font-medium">
+                Shipment {nextShipment.number} arriving {nextShipment.eta} · {nextShipment.carrier}
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" className="gap-2">
-            <FileText className="h-4 w-4" />
-            View Invoice
-          </Button>
-          <Button className="gap-2 bg-brand-blue hover:bg-brand-blue/90">
-            <Truck className="h-4 w-4" />
-            Track Shipment
+          <Button variant="ghost" className="text-white hover:bg-white/10 gap-1">
+            Track <ExternalLink className="h-4 w-4" />
           </Button>
         </div>
-      </div>
+      )}
 
-      {/* Fulfillment Progress */}
-      <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-semibold flex items-center gap-2">
-            <Box className="h-5 w-5 text-brand-blue" />
-            Order Fulfillment Progress
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            {fulfillmentSteps.map((step, index) => {
-              const StepIcon = step.icon
-              const isCompleted = step.status === "completed"
-              const isCurrent = step.status === "current"
-              const isUpcoming = step.status === "upcoming"
-              
-              return (
-                <div key={step.id} className="flex items-center flex-1">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={cn(
-                        "flex h-12 w-12 items-center justify-center rounded-full border-2 transition-all",
-                        isCompleted && "bg-brand-teal border-brand-teal text-white",
-                        isCurrent && "bg-brand-blue border-brand-blue text-white",
-                        isUpcoming && "bg-muted border-border text-muted-foreground"
-                      )}
-                    >
-                      <StepIcon className="h-5 w-5" />
-                    </div>
-                    <div className="mt-3 text-center">
-                      <p
-                        className={cn(
-                          "text-sm font-medium",
-                          isCompleted || isCurrent ? "text-foreground" : "text-muted-foreground"
-                        )}
-                      >
-                        {step.title}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {step.description}
-                      </p>
-                    </div>
-                  </div>
-                  {index < fulfillmentSteps.length - 1 && (
-                    <div
-                      className={cn(
-                        "flex-1 h-0.5 mx-4 mt-[-40px]",
-                        isCompleted ? "bg-brand-teal" : "bg-border"
-                      )}
-                    />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Order Items - Takes 2 columns */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="border-0 shadow-sm">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                <Package className="h-5 w-5 text-brand-blue" />
-                Order Items
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      Item
-                    </TableHead>
-                    <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      SKU
-                    </TableHead>
-                    <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-center">
-                      Qty
-                    </TableHead>
-                    <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
-                      Unit Price
-                    </TableHead>
-                    <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
-                      Total
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {orderData.items.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium text-foreground">
-                        {item.name}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground font-mono text-sm">
-                        {item.sku}
-                      </TableCell>
-                      <TableCell className="text-center text-muted-foreground">
-                        {item.quantity}
-                      </TableCell>
-                      <TableCell className="text-right text-muted-foreground">
-                        {item.unitPrice}
-                      </TableCell>
-                      <TableCell className="text-right font-medium text-foreground">
-                        {item.total}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-
-              {/* Order Totals */}
-              <div className="mt-6 border-t pt-4">
-                <div className="flex justify-end">
-                  <div className="w-64 space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Subtotal</span>
-                      <span className="text-foreground">{orderData.subtotal}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Shipping</span>
-                      <span className="text-foreground">{orderData.shipping}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Tax</span>
-                      <span className="text-foreground">{orderData.tax}</span>
-                    </div>
-                    <Separator />
-                    <div className="flex justify-between text-base font-semibold">
-                      <span className="text-foreground">Total</span>
-                      <span className="text-brand-blue">{orderData.total}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Shipping Info */}
-          <Card className="border-0 shadow-sm">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                <Truck className="h-5 w-5 text-brand-blue" />
-                Shipping Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                      Carrier & Tracking
-                    </p>
-                    <p className="font-medium text-foreground">{orderData.carrier}</p>
-                    <p className="text-sm text-muted-foreground font-mono">
-                      {orderData.trackingNumber}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                      Estimated Delivery
-                    </p>
-                    <p className="font-medium text-foreground flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-brand-blue" />
-                      {orderData.estimatedDelivery}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                    Ship To
-                  </p>
-                  <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
-                    <div>
-                      <p className="font-medium text-foreground">{orderData.shippingAddress.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {orderData.shippingAddress.street}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {orderData.shippingAddress.city}, {orderData.shippingAddress.state}{" "}
-                        {orderData.shippingAddress.zip}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {orderData.shippingAddress.country}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Right Sidebar */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left Column */}
         <div className="space-y-6">
-          {/* Customer Info */}
+          {/* Fulfillment Progress */}
           <Card className="border-0 shadow-sm">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                <User className="h-5 w-5 text-brand-blue" />
-                Customer
-              </CardTitle>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  Fulfillment Progress
+                </CardTitle>
+                <span className="text-sm text-muted-foreground">
+                  {orderData.fulfillment.fullyShippedLines} of {orderData.fulfillment.totalLines} lines fully shipped
+                </span>
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-brand-blue/10 flex items-center justify-center">
-                  <User className="h-5 w-5 text-brand-blue" />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">{orderData.customer.name}</p>
-                  <p className="text-sm text-muted-foreground flex items-center gap-1">
-                    <Building2 className="h-3 w-3" />
-                    {orderData.customer.company}
-                  </p>
-                </div>
+              <div>
+                <p className="text-3xl font-semibold text-foreground">
+                  {orderData.fulfillment.shippedUnits}
+                  <span className="text-lg font-normal text-muted-foreground ml-1">
+                    of {orderData.fulfillment.totalUnits} units in transit or delivered
+                  </span>
+                </p>
               </div>
-              <Separator />
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">{orderData.customer.email}</span>
+              
+              {/* Progress Bar */}
+              <div className="h-3 rounded-full bg-muted overflow-hidden flex">
+                <div 
+                  className="bg-brand-blue transition-all" 
+                  style={{ width: `${(orderData.fulfillment.shippedUnits / orderData.fulfillment.totalUnits) * 100}%` }}
+                />
+                <div 
+                  className="bg-brand-orange transition-all" 
+                  style={{ width: `${(orderData.fulfillment.partiallyShippedUnits / orderData.fulfillment.totalUnits) * 100}%` }}
+                />
+              </div>
+              
+              {/* Legend */}
+              <div className="flex items-center gap-6 text-sm">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-brand-blue" />
+                  <span className="text-muted-foreground">Shipped {orderData.fulfillment.shippedUnits}</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">{orderData.customer.phone}</span>
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-brand-orange" />
+                  <span className="text-muted-foreground">Partially shipped {orderData.fulfillment.partiallyShippedUnits}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
+                  <span className="text-muted-foreground">Processing {orderData.fulfillment.processingUnits}</span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Documents */}
+          {/* Line Items Preview */}
           <Card className="border-0 shadow-sm">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                <FileText className="h-5 w-5 text-brand-blue" />
-                Documents
-              </CardTitle>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  Line Items
+                </CardTitle>
+                <Link href="#" className="text-sm text-brand-blue hover:underline flex items-center gap-1">
+                  View all {orderData.lineItems.length} <ExternalLink className="h-3 w-3" />
+                </Link>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-2">
-              {orderData.documents.map((doc, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors group cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center">
-                      <FileText className="h-4 w-4 text-red-600" />
+            <CardContent>
+              <div className="space-y-3">
+                {orderData.lineItems.slice(0, 4).map((item) => (
+                  <div key={item.id} className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-muted-foreground w-4">{item.id}</span>
+                      <span className="text-sm font-medium text-foreground truncate max-w-[180px]">
+                        {item.description}
+                      </span>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{doc.name}</p>
-                      <p className="text-xs text-muted-foreground">{doc.type}</p>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-muted-foreground">
+                        {item.qtyShipped} of {item.qtyOrdered}
+                      </span>
+                      {getStatusBadge(item.status)}
                     </div>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <Download className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
+                ))}
+              </div>
             </CardContent>
           </Card>
+        </div>
 
-          {/* Billing Address */}
+        {/* Right Column */}
+        <div className="space-y-6">
+          {/* Ship To */}
           <Card className="border-0 shadow-sm">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-brand-blue" />
-                Billing Address
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                Ship To
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
                 <div>
-                  <p className="font-medium text-foreground">{orderData.billingAddress.name}</p>
+                  <p className="font-semibold text-foreground">{orderData.shipTo.company}</p>
+                  <p className="text-sm text-muted-foreground">{orderData.shipTo.street}</p>
                   <p className="text-sm text-muted-foreground">
-                    {orderData.billingAddress.street}
+                    {orderData.shipTo.city}, {orderData.shipTo.state} {orderData.shipTo.zip}
                   </p>
-                  <p className="text-sm text-muted-foreground">
-                    {orderData.billingAddress.city}, {orderData.billingAddress.state}{" "}
-                    {orderData.billingAddress.zip}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {orderData.billingAddress.country}
-                  </p>
+                  <p className="text-sm text-muted-foreground">Attn: {orderData.shipTo.attn}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
+
+          {/* Shipments Summary */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  Shipments
+                </CardTitle>
+                <Link href="#" className="text-sm text-brand-blue hover:underline flex items-center gap-1">
+                  View all <ExternalLink className="h-3 w-3" />
+                </Link>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {orderData.shipments.map((shipment) => (
+                <div key={shipment.id} className="p-3 rounded-lg bg-muted/50">
+                  <div className="flex items-start justify-between mb-1">
+                    <p className="font-medium text-foreground">Shipment {shipment.number}</p>
+                    {getStatusBadge(shipment.status)}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {shipment.carrier} · {shipment.units} units
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {shipment.shippedDate ? `Shipped ${shipment.shippedDate} · ` : ""}
+                    ETA {shipment.eta}
+                  </p>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Documents */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  Documents
+                </CardTitle>
+                <Link href="#" className="text-sm text-brand-blue hover:underline flex items-center gap-1">
+                  All <ExternalLink className="h-3 w-3" />
+                </Link>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {orderData.documents.map((doc, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between py-2 group cursor-pointer hover:bg-muted/50 rounded px-2 -mx-2"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center text-xs font-medium text-red-600">
+                      PDF
+                    </div>
+                    <span className="text-sm font-medium text-foreground">{doc.name}</span>
+                    {doc.isNew && (
+                      <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20 text-xs">
+                        New
+                      </Badge>
+                    )}
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100">
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </div>
+      </div>
+    </div>
+  )
+}
+
+function LineItemsTab() {
+  return (
+    <Card className="border-0 shadow-sm">
+      <CardContent className="p-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent border-b">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-12">
+                #
+              </TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                Description
+              </TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-24">
+                Qty
+              </TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">
+                Status
+              </TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                On shipments
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {orderData.lineItems.map((item) => (
+              <TableRow key={item.id} className="hover:bg-muted/50">
+                <TableCell className="text-muted-foreground">{item.id}</TableCell>
+                <TableCell className="font-medium text-foreground">{item.description}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {item.qtyShipped} of {item.qtyOrdered}
+                </TableCell>
+                <TableCell>{getStatusBadge(item.status)}</TableCell>
+                <TableCell>
+                  {item.shipments.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {item.shipments.map((s, idx) => (
+                        <ShipmentBadge key={idx} shipmentId={s.id} qty={s.qty} />
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">Not yet scheduled</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  )
+}
+
+function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof orderData.shipments[0], defaultExpanded?: boolean }) {
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded)
+  
+  return (
+    <Card className="border-0 shadow-sm overflow-hidden">
+      <div 
+        className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/50"
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
+        <div className="flex items-center gap-4">
+          <div className={cn(
+            "h-10 w-10 rounded-full flex items-center justify-center",
+            shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
+          )}>
+            {shipment.status === "in_transit" ? (
+              <Truck className="h-5 w-5 text-brand-orange" />
+            ) : (
+              <Clock className="h-5 w-5 text-muted-foreground" />
+            )}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
+              {getStatusBadge(shipment.status)}
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {shipment.carrier} · {shipment.units} units across {shipment.lineCount} lines
+            </p>
+          </div>
+        </div>
+        <Button variant="ghost" size="icon">
+          {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+        </Button>
+      </div>
+      
+      {isExpanded && (
+        <div className="px-4 pb-4 border-t">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-4">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Carrier</p>
+              <p className="font-medium text-foreground">{shipment.carrierService || shipment.carrier}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
+              {shipment.trackingNumber ? (
+                <Link href="#" className="font-medium text-brand-blue hover:underline flex items-center gap-1">
+                  {shipment.trackingNumber} <ExternalLink className="h-3 w-3" />
+                </Link>
+              ) : (
+                <p className="text-muted-foreground">—</p>
+              )}
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Shipped</p>
+              <p className="font-medium text-foreground">{shipment.shippedDate || "—"}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">ETA</p>
+              <p className="font-medium text-foreground">{shipment.eta}</p>
+            </div>
+          </div>
+          
+          {/* Contents Table */}
+          <div className="mt-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Contents</p>
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="text-xs font-medium text-muted-foreground w-12">Line</TableHead>
+                  <TableHead className="text-xs font-medium text-muted-foreground">Description</TableHead>
+                  <TableHead className="text-xs font-medium text-muted-foreground text-right">Qty on truck</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {shipment.contents.map((item, idx) => (
+                  <TableRow key={idx} className="hover:bg-transparent">
+                    <TableCell className="text-muted-foreground">{item.line}</TableCell>
+                    <TableCell className="text-foreground">
+                      {item.description}
+                      {item.note && (
+                        <span className="text-brand-orange ml-1">({item.note})</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right font-medium">{item.qty}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          
+          {shipment.trackingNumber && (
+            <div className="mt-4 flex justify-end">
+              <Button className="bg-brand-blue hover:bg-brand-blue/90 gap-2">
+                <Truck className="h-4 w-4" />
+                Tracking information
+                <ExternalLink className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  )
+}
+
+function ShipmentsTab() {
+  return (
+    <div className="space-y-4">
+      {orderData.shipments.map((shipment, index) => (
+        <ShipmentCard key={shipment.id} shipment={shipment} defaultExpanded={index === 0} />
+      ))}
+    </div>
+  )
+}
+
+function DocumentsTab() {
+  return (
+    <Card className="border-0 shadow-sm">
+      <CardContent className="p-6">
+        <div className="space-y-2">
+          {orderData.documents.map((doc, index) => (
+            <div
+              key={index}
+              className="flex items-center justify-between p-4 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer"
+            >
+              <div className="flex items-center gap-4">
+                <div className="h-10 w-10 rounded bg-red-100 flex items-center justify-center">
+                  <FileText className="h-5 w-5 text-red-600" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">{doc.name}</p>
+                  <p className="text-sm text-muted-foreground">{doc.type}</p>
+                </div>
+                {doc.isNew && (
+                  <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">New</Badge>
+                )}
+              </div>
+              <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Download className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function ActivityTab() {
+  return (
+    <Card className="border-0 shadow-sm">
+      <CardContent className="p-6">
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-4">
+            <Clock className="h-6 w-6 text-muted-foreground" />
+          </div>
+          <p className="text-muted-foreground">Activity timeline coming soon</p>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+export function OrderSummary({ orderId }: OrderSummaryProps) {
+  const [activeTab, setActiveTab] = useState("overview")
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <Link 
+          href="/" 
+          className="inline-flex items-center gap-1 text-sm text-brand-blue hover:underline mb-4"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to orders
+        </Link>
+        
+        <div className="flex items-center gap-3 mb-1">
+          <h1 className="text-2xl font-semibold text-foreground">Order {orderData.id}</h1>
+          {getStatusBadge(orderData.status)}
+        </div>
+        <p className="text-muted-foreground">
+          {orderData.poNumber} · {orderData.projectName} · Ordered {orderData.orderDate}
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="border-b border-border">
+        <nav className="flex gap-8">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "relative py-3 text-sm font-medium transition-colors",
+                activeTab === tab.id
+                  ? "text-brand-blue"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span className="flex items-center gap-1.5">
+                {tab.label}
+                {tab.count !== undefined && (
+                  <span className={cn(
+                    "text-xs",
+                    activeTab === tab.id ? "text-brand-blue" : "text-muted-foreground"
+                  )}>
+                    {tab.count}
+                  </span>
+                )}
+                {tab.hasNew && (
+                  <span className="text-xs text-brand-orange">new</span>
+                )}
+              </span>
+              {activeTab === tab.id && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-blue" />
+              )}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Tab Content */}
+      <div>
+        {activeTab === "overview" && <OverviewTab />}
+        {activeTab === "line-items" && <LineItemsTab />}
+        {activeTab === "shipments" && <ShipmentsTab />}
+        {activeTab === "documents" && <DocumentsTab />}
+        {activeTab === "activity" && <ActivityTab />}
       </div>
     </div>
   )

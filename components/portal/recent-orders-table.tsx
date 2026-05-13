@@ -81,7 +81,93 @@ const statusStyles: Record<string, { label: string; className: string }> = {
   },
 }
 
-export function RecentOrdersTable() {
+interface RecentOrdersTableProps {
+  showAll?: boolean
+}
+
+function OrdersTableContent() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            Order ID
+          </TableHead>
+          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            Product
+          </TableHead>
+          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
+            Qty
+          </TableHead>
+          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
+            Total
+          </TableHead>
+          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            Status
+          </TableHead>
+          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            Date
+          </TableHead>
+          <TableHead className="w-[50px]"></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {orders.map((order) => {
+          const status = statusStyles[order.status]
+          return (
+            <TableRow key={order.id} className="group">
+              <TableCell className="font-medium text-brand-blue">
+                {order.id}
+              </TableCell>
+              <TableCell className="max-w-[200px] truncate">
+                {order.product}
+              </TableCell>
+              <TableCell className="text-right">{order.quantity}</TableCell>
+              <TableCell className="text-right font-medium">
+                {order.total}
+              </TableCell>
+              <TableCell>
+                <Badge variant="secondary" className={status.className}>
+                  {status.label}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-muted-foreground">
+                {order.date}
+              </TableCell>
+              <TableCell>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem>
+                      <Eye className="mr-2 h-4 w-4" />
+                      View Details
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>Track Order</DropdownMenuItem>
+                    <DropdownMenuItem>Download Invoice</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </Table>
+  )
+}
+
+export function RecentOrdersTable({ showAll = false }: RecentOrdersTableProps) {
+  if (showAll) {
+    return <OrdersTableContent />
+  }
+
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between pb-4">
@@ -98,79 +184,7 @@ export function RecentOrdersTable() {
         </Button>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Order ID
-              </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Product
-              </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
-                Qty
-              </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
-                Total
-              </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Status
-              </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Date
-              </TableHead>
-              <TableHead className="w-[50px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {orders.map((order) => {
-              const status = statusStyles[order.status]
-              return (
-                <TableRow key={order.id} className="group">
-                  <TableCell className="font-medium text-brand-blue">
-                    {order.id}
-                  </TableCell>
-                  <TableCell className="max-w-[200px] truncate">
-                    {order.product}
-                  </TableCell>
-                  <TableCell className="text-right">{order.quantity}</TableCell>
-                  <TableCell className="text-right font-medium">
-                    {order.total}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={status.className}>
-                      {status.label}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {order.date}
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <Eye className="mr-2 h-4 w-4" />
-                          View Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>Track Order</DropdownMenuItem>
-                        <DropdownMenuItem>Download Invoice</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
+        <OrdersTableContent />
       </CardContent>
     </Card>
   )

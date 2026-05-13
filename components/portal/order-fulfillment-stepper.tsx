@@ -4,38 +4,85 @@ import { Check, Package, Truck, MapPin, CheckCircle2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
-const steps = [
+const defaultSteps = [
   {
     id: 1,
     title: "Order Placed",
     description: "May 10, 2026 at 2:30 PM",
     icon: Package,
-    status: "complete",
   },
   {
     id: 2,
     title: "Processing",
     description: "May 11, 2026 at 9:15 AM",
     icon: CheckCircle2,
-    status: "complete",
   },
   {
     id: 3,
     title: "Shipped",
     description: "May 12, 2026 at 11:00 AM",
     icon: Truck,
-    status: "current",
   },
   {
     id: 4,
     title: "Delivered",
     description: "Expected May 15, 2026",
     icon: MapPin,
-    status: "upcoming",
   },
 ]
 
-export function OrderFulfillmentStepper() {
+interface OrderFulfillmentStepperProps {
+  currentStep?: number
+  compact?: boolean
+}
+
+export function OrderFulfillmentStepper({ 
+  currentStep = 3, 
+  compact = false 
+}: OrderFulfillmentStepperProps) {
+  const getStepStatus = (stepId: number) => {
+    if (stepId < currentStep) return "complete"
+    if (stepId === currentStep) return "current"
+    return "upcoming"
+  }
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2">
+        {defaultSteps.map((step, index) => {
+          const status = getStepStatus(step.id)
+          const isComplete = status === "complete"
+          const isCurrent = status === "current"
+
+          return (
+            <div key={step.id} className="flex items-center">
+              <div
+                className={cn(
+                  "flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium",
+                  isComplete
+                    ? "bg-brand-blue text-white"
+                    : isCurrent
+                    ? "bg-brand-orange text-white"
+                    : "bg-muted text-muted-foreground"
+                )}
+              >
+                {isComplete ? <Check className="h-3 w-3" /> : step.id}
+              </div>
+              {index < defaultSteps.length - 1 && (
+                <div
+                  className={cn(
+                    "h-0.5 w-6",
+                    step.id < currentStep ? "bg-brand-blue" : "bg-muted"
+                  )}
+                />
+              )}
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader className="pb-4">
@@ -52,15 +99,16 @@ export function OrderFulfillmentStepper() {
           <div className="absolute left-6 top-6 h-[calc(100%-48px)] w-0.5 bg-border" />
           <div
             className="absolute left-6 top-6 w-0.5 bg-brand-blue transition-all duration-500"
-            style={{ height: "calc(50% + 12px)" }}
+            style={{ height: `calc(${((currentStep - 1) / (defaultSteps.length - 1)) * 100}% - 12px)` }}
           />
 
           {/* Steps */}
           <div className="relative space-y-6">
-            {steps.map((step, index) => {
+            {defaultSteps.map((step) => {
               const StepIcon = step.icon
-              const isComplete = step.status === "complete"
-              const isCurrent = step.status === "current"
+              const status = getStepStatus(step.id)
+              const isComplete = status === "complete"
+              const isCurrent = status === "current"
 
               return (
                 <div key={step.id} className="flex gap-4">

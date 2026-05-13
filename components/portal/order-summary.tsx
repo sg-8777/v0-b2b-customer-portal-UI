@@ -206,8 +206,19 @@ function ShipmentBadge({
   )
 }
 
-function OverviewTab({ onNavigateToShipments }: { onNavigateToShipments: () => void }) {
-  const progress = (orderData.fulfillment.shippedUnits / orderData.fulfillment.totalUnits) * 100
+function OverviewTab({ 
+  onNavigateToShipments, 
+  onNavigateToLineItems,
+  onNavigateToDocuments 
+}: { 
+  onNavigateToShipments: () => void
+  onNavigateToLineItems: () => void
+  onNavigateToDocuments: () => void
+}) {
+  // Calculate line item summary
+  const fullyShipped = orderData.lineItems.filter(i => i.status === "shipped").length
+  const partiallyShipped = orderData.lineItems.filter(i => i.status === "partially_shipped").length
+  const processing = orderData.lineItems.filter(i => i.status === "processing").length
   
   return (
     <div className="space-y-6">
@@ -266,37 +277,93 @@ function OverviewTab({ onNavigateToShipments }: { onNavigateToShipments: () => v
             </CardContent>
           </Card>
 
-          {/* Line Items Preview */}
+          {/* Line Items Summary */}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="py-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
+                    <Package className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground">{orderData.lineItems.length} line items</p>
+                    <p className="text-sm text-muted-foreground">
+                      {fullyShipped > 0 && <span>{fullyShipped} shipped</span>}
+                      {partiallyShipped > 0 && <span>{fullyShipped > 0 ? ", " : ""}{partiallyShipped} partial</span>}
+                      {processing > 0 && <span>{(fullyShipped > 0 || partiallyShipped > 0) ? ", " : ""}{processing} processing</span>}
+                    </p>
+                  </div>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={onNavigateToLineItems}
+                  className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5"
+                >
+                  View details
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Shipments */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  Line Items
+                  Shipments
                 </CardTitle>
-                <Link href="#" className="text-sm text-brand-blue hover:underline flex items-center gap-1">
-                  View all {orderData.lineItems.length} <ExternalLink className="h-3 w-3" />
-                </Link>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={onNavigateToShipments}
+                  className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5 -mr-2"
+                >
+                  View all
+                </Button>
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {orderData.lineItems.slice(0, 4).map((item) => (
-                  <div key={item.id} className="flex items-center justify-between py-2">
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm text-muted-foreground w-4">{item.id}</span>
-                      <span className="text-sm font-medium text-foreground truncate max-w-[180px]">
-                        {item.description}
-                      </span>
+            <CardContent className="space-y-3">
+              {orderData.shipments.map((shipment) => (
+                <div 
+                  key={shipment.id} 
+                  className="flex items-center justify-between py-2 cursor-pointer hover:bg-muted/50 rounded px-2 -mx-2 transition-colors"
+                  onClick={onNavigateToShipments}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={cn(
+                      "h-8 w-8 rounded-full flex items-center justify-center shrink-0",
+                      shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
+                    )}>
+                      {shipment.status === "in_transit" ? (
+                        <Truck className="h-4 w-4 text-brand-orange" />
+                      ) : (
+                        <Clock className="h-4 w-4 text-muted-foreground" />
+                      )}
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm text-muted-foreground">
-                        {item.qtyShipped} of {item.qtyOrdered}
-                      </span>
-                      {getStatusBadge(item.status)}
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium text-foreground text-sm">Shipment {shipment.number}</p>
+                        {getStatusBadge(shipment.status)}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {shipment.carrier} · ETA {shipment.eta}
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
+                  {shipment.trackingNumber && shipment.trackingUrl && (
+                    <a 
+                      href={shipment.trackingUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-sm text-brand-blue hover:underline font-medium flex items-center gap-1"
+                    >
+                      Track <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              ))}
             </CardContent>
           </Card>
         </div>
@@ -325,41 +392,6 @@ function OverviewTab({ onNavigateToShipments }: { onNavigateToShipments: () => v
             </CardContent>
           </Card>
 
-          {/* Shipments Summary */}
-          <Card className="border-0 shadow-sm">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  Shipments
-                </CardTitle>
-                <Link href="#" className="text-sm text-brand-blue hover:underline flex items-center gap-1">
-                  View all <ExternalLink className="h-3 w-3" />
-                </Link>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {orderData.shipments.map((shipment) => (
-                <button 
-                  key={shipment.id} 
-                  onClick={onNavigateToShipments}
-                  className="block w-full text-left p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
-                >
-                  <div className="flex items-start justify-between mb-1">
-                    <p className="font-medium text-foreground">Shipment {shipment.number}</p>
-                    {getStatusBadge(shipment.status)}
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {shipment.carrier} · {shipment.units} units
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {shipment.shippedDate ? `Shipped ${shipment.shippedDate} · ` : ""}
-                    ETA {shipment.eta}
-                  </p>
-                </button>
-              ))}
-            </CardContent>
-          </Card>
-
           {/* Documents */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
@@ -367,13 +399,18 @@ function OverviewTab({ onNavigateToShipments }: { onNavigateToShipments: () => v
                 <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
                   Documents
                 </CardTitle>
-                <Link href="#" className="text-sm text-brand-blue hover:underline flex items-center gap-1">
-                  All <ExternalLink className="h-3 w-3" />
-                </Link>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={onNavigateToDocuments}
+                  className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5 -mr-2"
+                >
+                  View all
+                </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-2">
-              {orderData.documents.map((doc, index) => (
+              {orderData.documents.slice(0, 3).map((doc, index) => (
                 <div
                   key={index}
                   className="flex items-center justify-between py-2 group cursor-pointer hover:bg-muted/50 rounded px-2 -mx-2"
@@ -707,6 +744,14 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
     setActiveTab("shipments")
   }
 
+  const handleNavigateToLineItems = () => {
+    setActiveTab("line-items")
+  }
+
+  const handleNavigateToDocuments = () => {
+    setActiveTab("documents")
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -766,7 +811,13 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
 
       {/* Tab Content */}
       <div>
-        {activeTab === "overview" && <OverviewTab onNavigateToShipments={handleNavigateToShipments} />}
+        {activeTab === "overview" && (
+          <OverviewTab 
+            onNavigateToShipments={handleNavigateToShipments}
+            onNavigateToLineItems={handleNavigateToLineItems}
+            onNavigateToDocuments={handleNavigateToDocuments}
+          />
+        )}
         {activeTab === "line-items" && <LineItemsTab onNavigateToShipment={handleNavigateToShipment} />}
         {activeTab === "shipments" && <ShipmentsTab expandedShipmentId={expandedShipmentId} />}
         {activeTab === "documents" && <DocumentsTab />}

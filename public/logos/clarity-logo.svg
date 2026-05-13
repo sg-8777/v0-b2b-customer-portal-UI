@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 355 104" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-331.301,-154.681)">
+        <g>
+            <g transform="matrix(0.579994,0,0,0.579994,269.695,-1609.52)">
+                <g transform="matrix(4.16667,0,0,4.16667,0,2969.39)">
+                    <path d="M55.464,19.153C63.029,22.453 68.32,30.003 68.32,38.78C68.32,50.599 58.725,60.195 46.907,60.195C44.005,60.195 41.237,59.616 38.715,58.566L58.679,31.978L49.929,31.978L55.464,19.153Z" style="fill:rgb(249,107,0);"/>
+                </g>
+                <g transform="matrix(4.16667,0,0,4.16667,0,2955.14)">
+                    <path d="M38.702,61.98C30.949,58.761 25.492,51.113 25.492,42.2C25.492,30.381 35.088,20.787 46.907,20.787C47.367,20.787 47.825,20.8 48.279,20.834L37.711,42.249L45.9,42.249L38.702,61.98Z" style="fill:rgb(249,107,0);"/>
+                </g>
+                <g transform="matrix(4.16667,0,0,4.16667,0,2955.36)">
+                    <path d="M48.279,20.781C50.819,20.941 53.239,21.545 55.464,22.52L49.929,35.345L58.679,35.345L38.715,61.933L38.702,61.928L45.9,42.196L37.711,42.196L48.279,20.781Z" style="fill:white;"/>
+                </g>
+            </g>
+            <g transform="matrix(1.05502,0,0,1.05502,-1284.53,-967.902)">
+                <g transform="matrix(50,0,0,50,1863.19,1130.89)">
+                </g>
+                <text x="1647.14px" y="1130.89px" style="font-family:'HelveticaNowDisplay-XBdIt', 'Helvetica Now Display', sans-serif;font-weight:800;font-style:italic;font-size:50px;fill:rgb(17,122,202);">CLARITY</text>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -472,53 +472,59 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
       onClick={() => setIsExpanded(!isExpanded)}
     >
       <div className="p-4">
-        <div className="flex items-center justify-between gap-4">
-          {/* Left: Icon + Shipment info */}
-          <div className="flex items-center gap-3">
-            <div className={cn(
-              "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
-              shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
-            )}>
-              {shipment.status === "in_transit" ? (
-                <Truck className="h-5 w-5 text-brand-orange" />
-              ) : (
-                <Clock className="h-5 w-5 text-muted-foreground" />
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
-              {getStatusBadge(shipment.status)}
-            </div>
+        <div className="flex items-start gap-3">
+          {/* Icon */}
+          <div className={cn(
+            "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
+            shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
+          )}>
+            {shipment.status === "in_transit" ? (
+              <Truck className="h-5 w-5 text-brand-orange" />
+            ) : (
+              <Clock className="h-5 w-5 text-muted-foreground" />
+            )}
           </div>
           
-          {/* Right: Key details + Track + Chevron */}
-          <div className="flex items-center gap-4 text-sm">
-            <span className="text-muted-foreground hidden sm:inline">
-              {shipment.carrier}
-            </span>
-            {shipment.shippedDate && (
-              <span className="text-muted-foreground hidden md:inline">
-                Shipped {shipment.shippedDate}
-              </span>
-            )}
-            <span className="text-muted-foreground">
-              ETA {shipment.eta}
-            </span>
-            {shipment.trackingNumber && shipment.trackingUrl && (
-              <a 
-                href={shipment.trackingUrl} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="flex items-center gap-1 text-brand-blue hover:underline font-medium"
-              >
-                Track <ExternalLink className="h-3 w-3" />
-              </a>
-            )}
-            <ChevronDown className={cn(
-              "h-5 w-5 text-muted-foreground transition-transform shrink-0",
-              isExpanded && "rotate-180"
-            )} />
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+            {/* Top row: Shipment name + status + chevron */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
+                {getStatusBadge(shipment.status)}
+              </div>
+              <ChevronDown className={cn(
+                "h-5 w-5 text-muted-foreground transition-transform shrink-0",
+                isExpanded && "rotate-180"
+              )} />
+            </div>
+            
+            {/* Bottom row: Carrier + dates + track link */}
+            <div className="flex items-center gap-2 mt-1 text-sm flex-wrap">
+              <span className="text-foreground font-medium">{shipment.carrier}</span>
+              <span className="text-muted-foreground">·</span>
+              {shipment.shippedDate && (
+                <>
+                  <span className="text-muted-foreground">Shipped {shipment.shippedDate}</span>
+                  <span className="text-muted-foreground">·</span>
+                </>
+              )}
+              <span className="text-foreground font-medium">ETA {shipment.eta}</span>
+              {shipment.trackingNumber && shipment.trackingUrl && (
+                <>
+                  <span className="text-muted-foreground">·</span>
+                  <a 
+                    href={shipment.trackingUrl} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex items-center gap-1 text-brand-blue hover:underline font-medium"
+                  >
+                    Track <ExternalLink className="h-3 w-3" />
+                  </a>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

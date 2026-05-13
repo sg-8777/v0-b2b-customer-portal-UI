@@ -207,35 +207,10 @@ function ShipmentBadge({
 }
 
 function OverviewTab({ onNavigateToShipments }: { onNavigateToShipments: () => void }) {
-  const nextShipment = orderData.shipments.find(s => s.status === "in_transit")
   const progress = (orderData.fulfillment.shippedUnits / orderData.fulfillment.totalUnits) * 100
   
   return (
     <div className="space-y-6">
-      {/* Next Arrival Banner */}
-      {nextShipment && (
-        <div className="flex items-center justify-between p-4 rounded-lg bg-brand-navy text-white">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-brand-blue flex items-center justify-center">
-              <Truck className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs text-slate-300 uppercase tracking-wider font-medium">Next Arrival</p>
-              <p className="font-medium">
-                Shipment {nextShipment.number} arriving {nextShipment.eta} · {nextShipment.carrier}
-              </p>
-            </div>
-          </div>
-          <Button 
-            variant="ghost" 
-            className="text-white hover:bg-white/10 gap-1"
-            onClick={onNavigateToShipments}
-          >
-            Track <ExternalLink className="h-4 w-4" />
-          </Button>
-        </div>
-      )}
-
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column */}
         <div className="space-y-6">
@@ -491,33 +466,60 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
   return (
     <Card className="border-0 shadow-sm overflow-hidden">
       <div 
-        className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/50"
+        className="p-4 cursor-pointer hover:bg-muted/50"
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        <div className="flex items-center gap-4">
-          <div className={cn(
-            "h-10 w-10 rounded-full flex items-center justify-center",
-            shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
-          )}>
-            {shipment.status === "in_transit" ? (
-              <Truck className="h-5 w-5 text-brand-orange" />
-            ) : (
-              <Clock className="h-5 w-5 text-muted-foreground" />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className={cn(
+              "h-10 w-10 rounded-full flex items-center justify-center",
+              shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
+            )}>
+              {shipment.status === "in_transit" ? (
+                <Truck className="h-5 w-5 text-brand-orange" />
+              ) : (
+                <Clock className="h-5 w-5 text-muted-foreground" />
+              )}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
+                {getStatusBadge(shipment.status)}
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {shipment.carrier} · {shipment.units} units across {shipment.lineCount} lines
+              </p>
+            </div>
+          </div>
+          <Button variant="ghost" size="icon">
+            {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+          </Button>
+        </div>
+        
+        {/* Collapsed summary info */}
+        {!isExpanded && (
+          <div className="flex items-center gap-6 mt-3 ml-14 text-sm">
+            {shipment.shippedDate && (
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <span className="font-medium text-foreground">Shipped:</span> {shipment.shippedDate}
+              </div>
+            )}
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <span className="font-medium text-foreground">ETA:</span> {shipment.eta}
+            </div>
+            {shipment.trackingNumber && shipment.trackingUrl && (
+              <a 
+                href={shipment.trackingUrl} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-1 text-brand-blue hover:underline"
+              >
+                Track <ExternalLink className="h-3 w-3" />
+              </a>
             )}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
-              {getStatusBadge(shipment.status)}
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {shipment.carrier} · {shipment.units} units across {shipment.lineCount} lines
-            </p>
-          </div>
-        </div>
-        <Button variant="ghost" size="icon">
-          {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
-        </Button>
+        )}
       </div>
       
       {isExpanded && (

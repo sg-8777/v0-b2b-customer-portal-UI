@@ -8,10 +8,7 @@ export default function SupportPage() {
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
       <div className="flex-1 ml-64">
-        <TopNavigation 
-          title="Support" 
-          subtitle="Get help and support"
-        />
+        <TopNavigation title="Support" />
         <main className="p-6">
           <Card className="border-0 shadow-sm">
             <CardContent className="py-12 text-center">

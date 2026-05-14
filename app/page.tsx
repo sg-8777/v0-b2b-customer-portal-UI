@@ -10,10 +10,7 @@ export default function OrdersPage() {
 
       {/* Main Content */}
       <div className="flex-1 ml-64">
-        <TopNavigation 
-          title="Orders" 
-          subtitle="View and manage all your orders"
-        />
+        <TopNavigation title="Orders" />
 
         <main className="p-6">
           <OrdersList />

@@ -266,7 +266,7 @@ export function OrdersList() {
                   PO Number
                 </TableHead>
                 <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Date
+                  Order Date
                 </TableHead>
                 <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Items

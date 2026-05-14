@@ -389,7 +389,7 @@ function OverviewTab({
               </div>
 
               <div className="border-t pt-4">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Jobsite Contact</p>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Order Notes</p>
                 <div className="text-sm">
                   <p className="font-medium text-foreground">{orderData.shipTo.contactName}</p>
                   <p className="text-muted-foreground font-mono">{orderData.shipTo.contactPhone}</p>

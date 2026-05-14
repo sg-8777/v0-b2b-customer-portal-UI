@@ -49,6 +49,8 @@ const orderData = {
     state: "TX",
     zip: "77032",
     attn: "receiving",
+    contactName: "Mike Johnson",
+    contactPhone: "(713) 555-0142",
   },
   
   // Line items with shipment info
@@ -198,7 +200,7 @@ function ShipmentBadge({
   return (
     <button 
       onClick={() => onNavigateToShipment(shipmentId)}
-      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/20 transition-colors"
+      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium font-mono bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/20 transition-colors"
     >
       <Truck className="h-3 w-3 mr-1" />
       {shipmentId}-{qty}
@@ -319,7 +321,7 @@ function OverviewTab({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-medium text-foreground text-sm">Shipment {shipment.number}</p>
+                        <p className="font-medium text-foreground text-sm">Shipment <span className="font-mono">{shipment.number}</span></p>
                         {getStatusBadge(shipment.status)}
                       </div>
                       <p className="text-xs text-muted-foreground">
@@ -346,23 +348,51 @@ function OverviewTab({
 
         {/* Right Column */}
         <div className="space-y-6">
-          {/* Ship To */}
+          {/* Order Details */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                Ship To
+                Order Details
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
+            <CardContent className="space-y-4">
+              {/* Order Info */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="font-semibold text-foreground">{orderData.shipTo.company}</p>
-                  <p className="text-sm text-muted-foreground">{orderData.shipTo.street}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {orderData.shipTo.city}, {orderData.shipTo.state} {orderData.shipTo.zip}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Attn: {orderData.shipTo.attn}</p>
+                  <p className="text-muted-foreground">Customer PO</p>
+                  <p className="font-medium font-mono text-foreground">{orderData.poNumber}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Order Date</p>
+                  <p className="font-medium text-foreground">{orderData.orderDate}</p>
+                </div>
+              </div>
+              
+              <div className="text-sm">
+                <p className="text-muted-foreground">Project / Job</p>
+                <p className="font-medium text-foreground">{orderData.projectName}</p>
+              </div>
+
+              <div className="border-t pt-4">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Ship To</p>
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                  <div className="text-sm">
+                    <p className="font-medium text-foreground">{orderData.shipTo.company}</p>
+                    <p className="text-muted-foreground">{orderData.shipTo.street}</p>
+                    <p className="text-muted-foreground">
+                      {orderData.shipTo.city}, {orderData.shipTo.state} {orderData.shipTo.zip}
+                    </p>
+                    <p className="text-muted-foreground">Attn: {orderData.shipTo.attn}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t pt-4">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Jobsite Contact</p>
+                <div className="text-sm">
+                  <p className="font-medium text-foreground">{orderData.shipTo.contactName}</p>
+                  <p className="text-muted-foreground font-mono">{orderData.shipTo.contactPhone}</p>
                 </div>
               </div>
             </CardContent>
@@ -442,9 +472,9 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
           <TableBody>
             {orderData.lineItems.map((item) => (
               <TableRow key={item.id} className="hover:bg-muted/50">
-                <TableCell className="text-muted-foreground">{item.id}</TableCell>
+                <TableCell className="text-muted-foreground font-mono">{item.id}</TableCell>
                 <TableCell className="font-medium text-foreground">{item.description}</TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="text-muted-foreground font-mono">
                   {item.qtyShipped} of {item.qtyOrdered}
                 </TableCell>
                 <TableCell>{getStatusBadge(item.status)}</TableCell>
@@ -503,7 +533,7 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             {/* Top row: Shipment name + status + chevron */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <p className="font-semibold text-foreground">Shipment {shipment.number}</p>
+                <p className="font-semibold text-foreground">Shipment <span className="font-mono">{shipment.number}</span></p>
                 {getStatusBadge(shipment.status)}
               </div>
               <ChevronDown className={cn(
@@ -552,7 +582,7 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
               {shipment.trackingNumber ? (
-                <Link href="#" className="font-medium text-brand-blue hover:underline flex items-center gap-1">
+                <Link href="#" className="font-mono font-medium text-brand-blue hover:underline flex items-center gap-1">
                   {shipment.trackingNumber} <ExternalLink className="h-3 w-3" />
                 </Link>
               ) : (
@@ -585,14 +615,14 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
                 <TableBody>
                   {shipment.contents.map((item, idx) => (
                     <TableRow key={idx} className="hover:bg-transparent">
-                      <TableCell className="text-muted-foreground">{item.line}</TableCell>
+                      <TableCell className="text-muted-foreground font-mono">{item.line}</TableCell>
                       <TableCell className="text-foreground">
                         {item.description}
                         {item.note && (
                           <span className="text-brand-orange ml-1">({item.note})</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right font-medium">{item.qty}</TableCell>
+                      <TableCell className="text-right font-medium font-mono">{item.qty}</TableCell>
                       <TableCell className="text-muted-foreground">{item.uom}</TableCell>
                     </TableRow>
                   ))}
@@ -740,13 +770,12 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
           Back to orders
         </Link>
         
-        <div className="flex items-center gap-3 mb-1">
-          <h1 className="text-2xl font-semibold text-foreground">Order {orderData.id}</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold text-foreground">
+            Order <span className="font-mono">{orderData.id}</span>
+          </h1>
           {getStatusBadge(orderData.status)}
         </div>
-        <p className="text-muted-foreground">
-          {orderData.poNumber} · {orderData.projectName} · Ordered {orderData.orderDate}
-        </p>
       </div>
 
       {/* Tabs */}

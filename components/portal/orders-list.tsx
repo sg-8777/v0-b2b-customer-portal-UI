@@ -292,7 +292,7 @@ export function OrdersList() {
                 const StatusIcon = status.icon
                 return (
                   <TableRow key={order.id} className="group cursor-pointer">
-                    <TableCell className="font-medium text-foreground">
+                    <TableCell className="font-medium text-foreground font-mono">
                       <Link 
                         href={`/orders/${order.id}`}
                         className="hover:text-brand-blue transition-colors"
@@ -300,7 +300,7 @@ export function OrdersList() {
                         {order.orderNumber}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="text-muted-foreground font-mono">
                       {order.poNumber}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -310,9 +310,9 @@ export function OrdersList() {
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {order.items} items
+                      <span className="font-mono">{order.items}</span> items
                     </TableCell>
-                    <TableCell className="font-medium text-foreground">
+                    <TableCell className="font-medium text-foreground font-mono">
                       {order.total}
                     </TableCell>
                     <TableCell>

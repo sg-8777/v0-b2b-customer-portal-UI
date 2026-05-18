@@ -228,22 +228,23 @@ function getStatusBadge(status: string) {
   }
 }
 
-function ShipmentBadge({ 
-  shipmentId, 
-  qty, 
-  onNavigateToShipment 
-}: { 
+function ShipmentBadge({
+  shipmentId,
+  qty,
+  onNavigateToShipment
+  }: {
   shipmentId: string
   qty: number
-  onNavigateToShipment: (shipmentId: string) => void 
-}) {
+  onNavigateToShipment: (shipmentId: string) => void
+  }) {
   return (
-    <button 
-      onClick={() => onNavigateToShipment(shipmentId)}
-        className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tabular-nums bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/20 transition-colors"
-    >
-      <Truck className="h-3 w-3 mr-1" />
-      {shipmentId}-{qty}
+  <button
+  onClick={() => onNavigateToShipment(shipmentId)}
+  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold tabular-nums bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/30 transition-colors cursor-pointer"
+  aria-label={`View shipment ${shipmentId}`}
+  >
+  <Truck className="h-3 w-3 mr-1" />
+  {shipmentId}-{qty}
     </button>
   )
 }
@@ -704,7 +705,7 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
               {orderData.lineItems.map((item) => (
                 <TableRow 
                   key={item.id} 
-                  className="hover:bg-muted/50 transition-colors h-[72px]"
+                  className="hover:bg-muted/40 transition-colors h-[72px]"
                 >
                   <TableCell className="text-muted-foreground tabular-nums pl-6">{item.id}</TableCell>
                   <TableCell className="font-medium text-foreground">{item.description}</TableCell>

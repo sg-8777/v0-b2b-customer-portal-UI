@@ -21,7 +21,7 @@ export default function OrdersPage() {
               </div>
               <div>
                 <h1 className="page-title text-foreground">Orders</h1>
-                <p className="text-sm text-muted-foreground">View and manage all your orders</p>
+                <p className="text-sm text-muted-foreground">View and manage all your orders</p>{/* Preview trigger */}
               </div>
             </div>
             

@@ -647,109 +647,153 @@ function OverviewTab({
 }
 
 function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmentId: string) => void }) {
+  // Calculate line item summary stats
+  const totalItems = orderData.lineItems.length
+  const shippedCount = orderData.lineItems.filter(i => i.status === "shipped").length
+  const partialCount = orderData.lineItems.filter(i => i.status === "partially_shipped").length
+  const processingCount = orderData.lineItems.filter(i => i.status === "processing").length
+
   return (
-    <Card className="border-0 shadow-sm">
-      <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-b bg-muted/30">
-              <TableHead className="table-header text-muted-foreground w-12 text-center">
-                #
-              </TableHead>
-              <TableHead className="table-header text-muted-foreground min-w-[200px]">
-                Description
-              </TableHead>
-              <TableHead className="table-header text-muted-foreground w-28">
-                SKU
-              </TableHead>
-              <TableHead className="table-header text-muted-foreground w-20 text-right pr-4">
-                Qty
-              </TableHead>
-              <TableHead className="table-header text-muted-foreground w-[110px] text-right pr-4">
-                Unit Price
-              </TableHead>
-              <TableHead className="table-header text-muted-foreground w-[120px] text-right pr-6">
-                Extended
-              </TableHead>
-              <TableHead className="table-header text-muted-foreground w-[120px]">
-                Status
-              </TableHead>
-              <TableHead className="table-header text-muted-foreground w-32">
-                Shipments
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {orderData.lineItems.map((item, index) => (
-              <TableRow 
-                key={item.id} 
-                className={cn(
-                  "hover:bg-muted/50 table-body",
-                  index % 2 === 1 && "bg-muted/20"
-                )}
-              >
-                <TableCell className="text-muted-foreground tabular-nums text-center">{item.id}</TableCell>
-                <TableCell className="table-value-important text-foreground">{item.description}</TableCell>
-                <TableCell className="text-sm identifier text-muted-foreground">{item.sku}</TableCell>
-                <TableCell className="text-muted-foreground tabular-nums text-right pr-4">
-                  {item.qtyOrdered} {item.uom}
-                </TableCell>
-                <TableCell className="money text-muted-foreground pr-4">
-                  ${item.unitPrice.toFixed(2)}
-                </TableCell>
-                <TableCell className="money table-value-important text-foreground pr-6">
-                  ${item.extendedPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                </TableCell>
-                <TableCell className="w-[120px]">{getStatusBadge(item.status)}</TableCell>
-                <TableCell>
-                  {item.shipments.length > 0 ? (
-                    <div className="flex flex-wrap gap-1">
-                      {item.shipments.map((s, idx) => (
-                        <ShipmentBadge 
-                          key={idx} 
-                          shipmentId={s.id} 
-                          qty={s.qty} 
-                          onNavigateToShipment={onNavigateToShipment} 
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">—</span>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        
-        {/* Order Totals - aligned with Extended column */}
-        <div className="border-t bg-muted/10">
-          <div className="flex">
-            {/* Spacer to align with table columns */}
-            <div className="flex-1" />
-            {/* Totals aligned under Extended column area */}
-            <div className="w-[280px] p-4 space-y-2">
-              <div className="flex justify-between table-body">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="money">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="flex justify-between table-body">
-                <span className="text-muted-foreground">Shipping</span>
-                <span className="money">${orderData.orderTotals.shipping.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="flex justify-between table-body">
-                <span className="text-muted-foreground">Tax</span>
-                <span className="money">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="flex justify-between text-base font-semibold pt-2 border-t border-border">
-                <span>Total</span>
-                <span className="money text-brand-blue font-semibold">${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Left: Line Items Table Card */}
+      <div className="lg:col-span-2">
+        <Card className="border border-border shadow-sm">
+          <CardContent className="p-0">
+            {/* Card Header */}
+            <div className="px-6 py-4 border-b border-border">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-semibold text-foreground">Line items</h3>
+                  <p className="text-sm text-muted-foreground mt-0.5">
+                    {totalItems} items · {shippedCount} shipped · {partialCount} partial · {processingCount} processing
+                  </p>
+                </div>
+                {/* Compact progress bar */}
+                <div className="flex items-center gap-3">
+                  <div className="w-32 h-2 rounded-full bg-muted overflow-hidden flex">
+                    <div 
+                      className="bg-brand-blue transition-all" 
+                      style={{ width: `${(shippedCount / totalItems) * 100}%` }}
+                    />
+                    <div 
+                      className="bg-brand-orange transition-all" 
+                      style={{ width: `${(partialCount / totalItems) * 100}%` }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+
+            {/* Table */}
+            <div className="overflow-x-auto">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent border-b border-border">
+                    <TableHead className="table-header text-muted-foreground w-12 pl-6">
+                      #
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground">
+                      Description
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground w-28">
+                      SKU
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground w-16 text-right">
+                      Qty
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground w-14">
+                      UOM
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground w-24 text-right">
+                      Unit Price
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground w-28 text-right">
+                      Extended
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground w-28">
+                      Status
+                    </TableHead>
+                    <TableHead className="table-header text-muted-foreground w-32 pr-6">
+                      Shipments
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {orderData.lineItems.map((item) => (
+                    <TableRow 
+                      key={item.id} 
+                      className="hover:bg-muted/50 transition-colors h-[56px]"
+                    >
+                      <TableCell className="text-muted-foreground tabular-nums pl-6">{item.id}</TableCell>
+                      <TableCell className="font-medium text-foreground">{item.description}</TableCell>
+                      <TableCell className="text-sm identifier text-muted-foreground">{item.sku}</TableCell>
+                      <TableCell className="text-muted-foreground tabular-nums text-right">
+                        {item.qtyOrdered}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-sm">
+                        {item.uom}
+                      </TableCell>
+                      <TableCell className="tabular-nums text-right text-muted-foreground">
+                        ${item.unitPrice.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="tabular-nums text-right font-medium text-foreground">
+                        ${item.extendedPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      </TableCell>
+                      <TableCell>{getStatusBadge(item.status)}</TableCell>
+                      <TableCell className="pr-6">
+                        {item.shipments.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {item.shipments.map((s, idx) => (
+                              <ShipmentBadge 
+                                key={idx} 
+                                shipmentId={s.id} 
+                                qty={s.qty} 
+                                onNavigateToShipment={onNavigateToShipment} 
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Right: Order Summary Card */}
+      <div className="lg:col-span-1">
+        <Card className="border border-border shadow-sm">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base font-semibold text-foreground">Order summary</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Subtotal</span>
+              <span className="tabular-nums text-foreground">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Shipping</span>
+              <span className="tabular-nums text-foreground">${orderData.orderTotals.shipping.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Tax</span>
+              <span className="tabular-nums text-foreground">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            </div>
+            <div className="border-t border-border pt-3 mt-3">
+              <div className="flex justify-between">
+                <span className="font-semibold text-foreground">Total</span>
+                <span className="tabular-nums font-semibold text-lg text-brand-blue">${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   )
 }
 

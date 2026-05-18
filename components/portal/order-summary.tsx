@@ -249,10 +249,12 @@ function ShipmentBadge({
 
 function OverviewTab({ 
   onNavigateToShipments, 
+  onNavigateToShipment,
   onNavigateToLineItems,
   onNavigateToDocuments 
 }: { 
   onNavigateToShipments: () => void
+  onNavigateToShipment: (shipmentId: string) => void
   onNavigateToLineItems: () => void
   onNavigateToDocuments: () => void
 }) {
@@ -396,7 +398,12 @@ function OverviewTab({
         {/* Left Column */}
         <div className="space-y-6">
           {/* Line Items Shipment Summary */}
-          <Card className="border-0 shadow-sm">
+          <Card 
+            className="border-0 shadow-sm cursor-pointer hover:bg-muted/30 transition-colors"
+            onClick={onNavigateToLineItems}
+            role="button"
+            aria-label="View line items"
+          >
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -408,7 +415,10 @@ function OverviewTab({
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  onClick={onNavigateToLineItems}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onNavigateToLineItems()
+                  }}
                   className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5 -mr-2"
                 >
                   View line items
@@ -479,7 +489,10 @@ function OverviewTab({
               {orderData.shipments.map((shipment) => (
                 <div 
                   key={shipment.id} 
-                  className="flex items-center justify-between py-3 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors"
+                  className="flex items-center justify-between py-3 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                  onClick={() => onNavigateToShipment(shipment.id)}
+                  role="button"
+                  aria-label={`View shipment ${shipment.number} details`}
                 >
                   <div className="flex items-center gap-3">
                     <div className={cn(
@@ -588,7 +601,13 @@ function OverviewTab({
               {orderData.documents.slice(0, 3).map((doc, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between py-2.5 px-3 -mx-3 group rounded-lg hover:bg-muted/50 transition-colors"
+                  className="flex items-center justify-between py-2.5 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                  onClick={() => {
+                    // In a real app, this would trigger a download
+                    console.log(`Downloading: ${doc.name}`)
+                  }}
+                  role="button"
+                  aria-label={`Download ${doc.name}`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center text-xs font-medium text-red-600 shrink-0">
@@ -601,9 +620,7 @@ function OverviewTab({
                       </Badge>
                     )}
                   </div>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Download className="h-4 w-4" />
-                  </Button>
+                  <Download className="h-4 w-4 text-muted-foreground" />
                 </div>
               ))}
             </CardContent>
@@ -972,6 +989,7 @@ export function OrderSummary({ orderId, activeTab, onTabChange }: OrderSummaryPr
       {activeTab === "overview" && (
         <OverviewTab 
           onNavigateToShipments={handleNavigateToShipments}
+          onNavigateToShipment={handleNavigateToShipment}
           onNavigateToLineItems={handleNavigateToLineItems}
           onNavigateToDocuments={handleNavigateToDocuments}
         />

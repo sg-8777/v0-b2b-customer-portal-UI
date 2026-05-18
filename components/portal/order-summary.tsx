@@ -24,6 +24,7 @@ import {
   DollarSign,
   Briefcase,
   User,
+  Check,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -365,15 +366,23 @@ function OverviewTab({
                     </Badge>
                   )}
                   {/* Icon circle */}
-                  <div className={cn(
-                    "h-10 w-10 rounded-full flex items-center justify-center z-10",
-                    milestone.current 
-                      ? "bg-brand-orange text-white" 
-                      : milestone.completed 
-                        ? "bg-brand-blue text-white" 
-                        : "bg-muted text-muted-foreground"
-                  )}>
-                    <Icon className="h-5 w-5" />
+                  <div className="relative">
+                    <div className={cn(
+                      "h-10 w-10 rounded-full flex items-center justify-center z-10",
+                      milestone.current 
+                        ? "bg-brand-orange text-white" 
+                        : milestone.completed 
+                          ? "bg-brand-blue text-white" 
+                          : "bg-muted text-muted-foreground"
+                    )}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    {/* Green checkmark for completed steps */}
+                    {milestone.completed && !milestone.current && (
+                      <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-green-500 flex items-center justify-center border-2 border-white">
+                        <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
+                      </div>
+                    )}
                   </div>
                   {/* Label */}
                   <p className={cn(

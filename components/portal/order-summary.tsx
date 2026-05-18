@@ -661,9 +661,9 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
           <Table className="w-full table-fixed">
             <colgroup>
               <col className="w-[56px]" />
-              <col className="w-[420px]" />
+              <col className="w-[350px]" />
               <col className="w-[160px]" />
-              <col className="w-[80px]" />
+              <col className="w-[70px]" />
               <col className="w-[70px]" />
               <col className="w-[120px]" />
               <col className="w-[130px]" />

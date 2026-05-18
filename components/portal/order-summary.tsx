@@ -20,6 +20,7 @@ import {
   CircleCheck,
   Settings,
   PackageCheck,
+  TruckIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -50,8 +51,9 @@ const orderData = {
   milestones: [
     { step: "Order Placed", date: "Apr 28, 2026", completed: true },
     { step: "Processing", date: "Apr 29, 2026", completed: true },
-    { step: "Shipped", date: "May 8, 2026", completed: true, current: true },
-    { step: "Delivered", date: "Est. May 19, 2026", completed: false },
+    { step: "Partially Shipped", date: "May 8, 2026", completed: true, current: true },
+    { step: "Shipped", date: null, completed: false },
+    { step: "Delivered", date: null, completed: false },
   ],
   
   // Ship To address
@@ -236,7 +238,7 @@ function OverviewTab({
   const processing = orderData.lineItems.filter(i => i.status === "processing").length
 
   // Icons for each milestone step
-  const stepIcons = [ClipboardList, Settings, Truck, PackageCheck]
+  const stepIcons = [ClipboardList, Settings, Package, Truck, PackageCheck]
   
   return (
     <div className="space-y-6">
@@ -270,22 +272,24 @@ function OverviewTab({
                   {/* Icon circle */}
                   <div className={cn(
                     "h-10 w-10 rounded-full flex items-center justify-center z-10",
-                    milestone.completed 
-                      ? "bg-brand-blue text-white" 
-                      : "bg-muted text-muted-foreground"
+                    milestone.current 
+                      ? "bg-brand-orange text-white" 
+                      : milestone.completed 
+                        ? "bg-brand-blue text-white" 
+                        : "bg-muted text-muted-foreground"
                   )}>
                     <Icon className="h-5 w-5" />
                   </div>
                   {/* Label */}
                   <p className={cn(
                     "text-sm font-medium mt-2 text-center",
-                    milestone.current ? "text-foreground" : milestone.completed ? "text-foreground" : "text-muted-foreground"
+                    milestone.current ? "text-brand-orange" : milestone.completed ? "text-foreground" : "text-muted-foreground"
                   )}>
                     {milestone.step}
                   </p>
                   {/* Date */}
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {milestone.date}
+                  <p className="text-xs text-muted-foreground mt-0.5 h-4">
+                    {milestone.date || ""}
                   </p>
                 </div>
               )

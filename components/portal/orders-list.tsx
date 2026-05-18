@@ -279,12 +279,12 @@ export function OrdersList() {
                 placeholder="Search by order or PO number"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-[260px] pl-9 h-10 bg-card border-border rounded-md"
+                className="w-[320px] pl-9 h-10 bg-card border-border rounded-md"
               />
             </div>
 
             {/* Filters Button */}
-            <Button variant="outline" size="sm" className="h-10 px-4 gap-2 bg-card">
+            <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-card">
               <Filter className="h-4 w-4" />
               Filters
             </Button>
@@ -295,7 +295,7 @@ export function OrdersList() {
                 Status
               </span>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[150px] h-10 bg-card border-border">
+                <SelectTrigger className="w-[180px] h-10 bg-card border-border">
                   <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -314,7 +314,7 @@ export function OrdersList() {
                 Order Date
               </span>
               <Select value={dateFilter} onValueChange={setDateFilter}>
-                <SelectTrigger className="w-[140px] h-10 bg-card border-border">
+                <SelectTrigger className="w-[170px] h-10 bg-card border-border">
                   <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
                   <SelectValue placeholder="All Dates" />
                 </SelectTrigger>
@@ -333,19 +333,14 @@ export function OrdersList() {
 
             {/* Clear Filters - always show */}
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={clearFilters}
-              className="h-10 gap-2 text-muted-foreground hover:text-foreground"
+              className="h-10 gap-2 text-muted-foreground hover:text-foreground bg-card"
             >
               <RotateCcw className="h-4 w-4" />
               Clear filters
             </Button>
-
-            {/* Results Count */}
-            <span className="text-sm font-semibold text-foreground">
-              {filteredOrders.length} results
-            </span>
           </div>
 
           {/* Table */}

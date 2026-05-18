@@ -1,20 +1,22 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   Package,
   Search,
   Filter,
   ChevronRight,
+  ChevronDown,
   Calendar,
   Clock,
   CheckCircle2,
   Truck,
   AlertCircle,
+  RotateCcw,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -149,8 +151,12 @@ const statusConfig: Record<
 }
 
 export function OrdersList() {
+  const router = useRouter()
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [dateFilter, setDateFilter] = useState<string>("all")
+  const [sortColumn, setSortColumn] = useState<string>("orderDate")
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc")
 
   const filteredOrders = orders.filter((order) => {
     const matchesSearch =
@@ -160,115 +166,209 @@ export function OrdersList() {
     return matchesSearch && matchesStatus
   })
 
+  const hasActiveFilters = searchQuery !== "" || statusFilter !== "all" || dateFilter !== "all"
+
+  const clearFilters = () => {
+    setSearchQuery("")
+    setStatusFilter("all")
+    setDateFilter("all")
+  }
+
+  const handleRowClick = (orderId: string) => {
+    router.push(`/orders/${orderId}`)
+  }
+
+  const toggleSort = (column: string) => {
+    if (sortColumn === column) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc")
+    } else {
+      setSortColumn(column)
+      setSortDirection("desc")
+    }
+  }
+
+  // Calculate stats
+  const totalOrders = orders.length
+  const processingCount = orders.filter((o) => o.status === "processing").length
+  const inTransitCount = orders.filter((o) => o.status === "shipped").length
+  const deliveredCount = orders.filter((o) => o.status === "delivered").length
+
+  const getPercentage = (count: number) => {
+    return ((count / totalOrders) * 100).toFixed(1)
+  }
+
   return (
     <div className="space-y-6">
-      {/* Stats Summary */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-0 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center">
-                <Package className="h-5 w-5 text-brand-blue" />
+        {/* Total Orders */}
+        <Card className="border border-border shadow-sm">
+          <CardContent className="p-5">
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-xl bg-brand-blue/10 flex items-center justify-center flex-shrink-0">
+                <Package className="h-6 w-6 text-brand-blue" />
               </div>
-              <div>
-                <p className="text-2xl font-semibold text-foreground">{orders.length}</p>
-                <p className="text-sm text-muted-foreground">Total Orders</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-brand-orange/10 flex items-center justify-center">
-                <Clock className="h-5 w-5 text-brand-orange" />
-              </div>
-              <div>
-                <p className="text-2xl font-semibold text-foreground">
-                  {orders.filter((o) => o.status === "processing").length}
-                </p>
-                <p className="text-sm text-muted-foreground">Processing</p>
+              <div className="flex flex-col">
+                <p className="text-3xl font-bold text-foreground">{totalOrders}</p>
+                <p className="text-sm font-medium text-muted-foreground">Total Orders</p>
+                <p className="text-xs text-muted-foreground mt-1">All time</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center">
-                <Truck className="h-5 w-5 text-brand-blue" />
+
+        {/* Processing */}
+        <Card className="border border-border shadow-sm">
+          <CardContent className="p-5">
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-xl bg-brand-orange/10 flex items-center justify-center flex-shrink-0">
+                <Clock className="h-6 w-6 text-brand-orange" />
               </div>
-              <div>
-                <p className="text-2xl font-semibold text-foreground">
-                  {orders.filter((o) => o.status === "shipped").length}
-                </p>
-                <p className="text-sm text-muted-foreground">In Transit</p>
+              <div className="flex flex-col">
+                <p className="text-3xl font-bold text-foreground">{processingCount}</p>
+                <p className="text-sm font-medium text-muted-foreground">Processing</p>
+                <p className="text-xs text-muted-foreground mt-1">{getPercentage(processingCount)}% of orders</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-brand-teal/10 flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-brand-teal" />
+
+        {/* In Transit */}
+        <Card className="border border-border shadow-sm">
+          <CardContent className="p-5">
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-xl bg-brand-blue/10 flex items-center justify-center flex-shrink-0">
+                <Truck className="h-6 w-6 text-brand-blue" />
               </div>
-              <div>
-                <p className="text-2xl font-semibold text-foreground">
-                  {orders.filter((o) => o.status === "delivered").length}
-                </p>
-                <p className="text-sm text-muted-foreground">Delivered</p>
+              <div className="flex flex-col">
+                <p className="text-3xl font-bold text-foreground">{inTransitCount}</p>
+                <p className="text-sm font-medium text-muted-foreground">In Transit</p>
+                <p className="text-xs text-muted-foreground mt-1">{getPercentage(inTransitCount)}% of orders</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Delivered */}
+        <Card className="border border-border shadow-sm">
+          <CardContent className="p-5">
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-xl bg-brand-teal/10 flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 className="h-6 w-6 text-brand-teal" />
+              </div>
+              <div className="flex flex-col">
+                <p className="text-3xl font-bold text-foreground">{deliveredCount}</p>
+                <p className="text-sm font-medium text-muted-foreground">Delivered</p>
+                <p className="text-xs text-muted-foreground mt-1">{getPercentage(deliveredCount)}% of orders</p>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Orders Table */}
-      <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            {/* Search - Left aligned */}
+      {/* Orders Table Card */}
+      <Card className="border border-border shadow-sm">
+        <CardContent className="p-0">
+          {/* Filter Row */}
+          <div className="flex flex-wrap items-center gap-3 p-4 border-b border-border">
+            {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Search by order or PO..."
+                placeholder="Search by order or PO number"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-64 pl-9 bg-muted/50 border-0"
+                className="w-64 pl-9 h-9 bg-background border-border"
               />
             </div>
-            {/* Status Filter - Next to search */}
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-36 bg-muted/50 border-0">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="processing">Processing</SelectItem>
-                <SelectItem value="shipped">Shipped</SelectItem>
-                <SelectItem value="delivered">Delivered</SelectItem>
-              </SelectContent>
-            </Select>
+
+            {/* Filters Button */}
+            <Button variant="outline" size="sm" className="h-9 gap-2">
+              <Filter className="h-4 w-4" />
+              Filters
+            </Button>
+
+            {/* Status Dropdown */}
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground mb-1">Status</span>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-36 h-9 bg-background border-border">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="processing">Processing</SelectItem>
+                  <SelectItem value="shipped">Shipped</SelectItem>
+                  <SelectItem value="delivered">Delivered</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Order Date Dropdown */}
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground mb-1">Order Date</span>
+              <Select value={dateFilter} onValueChange={setDateFilter}>
+                <SelectTrigger className="w-32 h-9 bg-background border-border">
+                  <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
+                  <SelectValue placeholder="All Dates" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Dates</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="week">This Week</SelectItem>
+                  <SelectItem value="month">This Month</SelectItem>
+                  <SelectItem value="quarter">This Quarter</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Spacer */}
+            <div className="flex-1" />
+
+            {/* Clear Filters */}
+            {hasActiveFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearFilters}
+                className="h-9 gap-2 text-muted-foreground hover:text-foreground"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Clear filters
+              </Button>
+            )}
+
+            {/* Results Count */}
+            <span className="text-sm font-medium text-foreground">
+              {filteredOrders.length} results
+            </span>
           </div>
-        </CardHeader>
-        <CardContent>
+
+          {/* Table */}
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="table-header text-muted-foreground">
+              <TableRow className="hover:bg-transparent border-b border-border">
+                <TableHead className="table-header text-muted-foreground pl-4">
                   Order
                 </TableHead>
                 <TableHead className="table-header text-muted-foreground">
                   PO Number
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground">
-                  Order Date
+                <TableHead 
+                  className="table-header text-muted-foreground cursor-pointer select-none"
+                  onClick={() => toggleSort("orderDate")}
+                >
+                  <div className="flex items-center gap-1">
+                    Order Date
+                    <ChevronDown className={cn(
+                      "h-3.5 w-3.5 transition-transform",
+                      sortColumn === "orderDate" && sortDirection === "asc" && "rotate-180"
+                    )} />
+                  </div>
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground text-right w-20">
+                <TableHead className="table-header text-muted-foreground text-right w-24">
                   Items
                 </TableHead>
                 <TableHead className="table-header text-muted-foreground text-right w-[140px] pr-6">
@@ -288,22 +388,21 @@ export function OrdersList() {
                 const status = statusConfig[order.status]
                 const StatusIcon = status.icon
                 return (
-                  <TableRow key={order.id} className="group cursor-pointer table-body">
-                    <TableCell className="table-value-important text-foreground identifier">
-                      <Link 
-                        href={`/orders/${order.id}`}
-                        className="hover:text-brand-blue transition-colors"
-                      >
-                        {order.orderNumber}
-                      </Link>
+                  <TableRow 
+                    key={order.id} 
+                    className="group cursor-pointer table-body h-14 hover:bg-muted/50 transition-colors"
+                    onClick={() => handleRowClick(order.id)}
+                  >
+                    <TableCell className="table-value-important text-foreground identifier pl-4">
+                      {order.orderNumber}
                     </TableCell>
                     <TableCell className="text-muted-foreground identifier">
                       {order.poNumber}
                     </TableCell>
-                    <TableCell className="text-muted-foreground tabular-nums">
+                    <TableCell className="text-muted-foreground">
                       <div className="flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5" />
-                        {order.orderDate}
+                        <span className="tabular-nums">{order.orderDate}</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-right tabular-nums">
@@ -315,7 +414,7 @@ export function OrdersList() {
                     <TableCell className="w-[130px]">
                       <Badge
                         variant="outline"
-                        className={cn("gap-1.5 text-xs font-semibold", status.color)}
+                        className={cn("gap-1 text-xs font-medium px-2 py-0.5", status.color)}
                       >
                         <StatusIcon className="h-3 w-3" />
                         {status.label}
@@ -324,16 +423,8 @@ export function OrdersList() {
                     <TableCell className="text-muted-foreground tabular-nums">
                       {order.estimatedDelivery}
                     </TableCell>
-                    <TableCell>
-                      <Link href={`/orders/${order.id}`}>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <ChevronRight className="h-4 w-4" />
-                        </Button>
-                      </Link>
+                    <TableCell className="pr-4">
+                      <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </TableCell>
                   </TableRow>
                 )

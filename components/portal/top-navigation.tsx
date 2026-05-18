@@ -4,25 +4,10 @@ import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
-interface TopNavigationProps {
-  title?: string
-  subtitle?: string
-}
-
-export function TopNavigation({ title, subtitle }: TopNavigationProps) {
+export function TopNavigation() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-card">
-      <div className="flex h-16 items-center justify-between px-6">
-        {/* Page Title - Left */}
-        <div>
-          {title && (
-            <h1 className="text-lg font-semibold text-foreground">{title}</h1>
-          )}
-          {subtitle && (
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
-          )}
-        </div>
-
+      <div className="flex h-16 items-center justify-end px-6">
         {/* Notifications - Right */}
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5 text-muted-foreground" />

@@ -47,13 +47,12 @@ const orderData = {
   orderDate: "Apr 28, 2026",
   status: "partially_shipped" as const,
   
-  // Order milestones for progress stepper
+  // Order milestones for progress stepper (4 standard steps)
   milestones: [
     { step: "Order Placed", date: "Apr 28, 2026", completed: true },
     { step: "Processing", date: "Apr 29, 2026", completed: true },
-    { step: "Partially Shipped", date: "May 8, 2026", completed: true, current: true },
-    { step: "Shipped", date: null, completed: false },
-    { step: "Delivered", date: null, completed: false },
+    { step: "Shipped", date: "May 8, 2026", completed: true, current: true },
+    { step: "Delivered", date: "Est. May 19, 2026", completed: false },
   ],
   
   // Ship To address
@@ -178,10 +177,9 @@ const orderData = {
 
 const tabs = [
   { id: "overview", label: "Overview" },
-  { id: "line-items", label: "Line Items", count: orderData.lineItems.length },
-  { id: "shipments", label: "Shipments", count: orderData.shipments.length },
-  { id: "documents", label: "Documents", count: orderData.documents.length, hasNew: true },
-  { id: "activity", label: "Activity" },
+  { id: "line-items", label: "Line Items", count: 5 },
+  { id: "shipments", label: "Shipments", count: 2 },
+  { id: "documents", label: "Documents", count: 3, hasNew: true },
 ]
 
 function getStatusBadge(status: string) {
@@ -237,8 +235,8 @@ function OverviewTab({
   const partiallyShipped = orderData.lineItems.filter(i => i.status === "partially_shipped").length
   const processing = orderData.lineItems.filter(i => i.status === "processing").length
 
-  // Icons for each milestone step
-  const stepIcons = [ClipboardList, Settings, Package, Truck, PackageCheck]
+  // Icons for each milestone step (4 steps)
+  const stepIcons = [ClipboardList, Settings, Truck, PackageCheck]
   
   return (
     <div className="space-y-6">
@@ -812,21 +810,6 @@ function DocumentsTab() {
   )
 }
 
-function ActivityTab() {
-  return (
-    <Card className="border-0 shadow-sm">
-      <CardContent className="p-6">
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-4">
-            <Clock className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <p className="text-muted-foreground">Activity timeline coming soon</p>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
 export function OrderSummary({ orderId }: OrderSummaryProps) {
   const [activeTab, setActiveTab] = useState("overview")
   const [expandedShipmentId, setExpandedShipmentId] = useState<string | null>(null)
@@ -918,7 +901,6 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
         {activeTab === "line-items" && <LineItemsTab onNavigateToShipment={handleNavigateToShipment} />}
         {activeTab === "shipments" && <ShipmentsTab expandedShipmentId={expandedShipmentId} />}
         {activeTab === "documents" && <DocumentsTab />}
-        {activeTab === "activity" && <ActivityTab />}
       </div>
     </div>
   )

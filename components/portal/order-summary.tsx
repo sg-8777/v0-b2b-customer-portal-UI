@@ -579,46 +579,52 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
       <CardContent className="p-0">
         <Table>
           <TableHeader>
-            <TableRow className="hover:bg-transparent border-b">
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-12">
+            <TableRow className="hover:bg-transparent border-b bg-muted/30">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-10 text-center">
                 #
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider min-w-[200px]">
                 Description
               </TableHead>
               <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28">
                 SKU
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-20 text-right">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-16 text-right pr-4">
                 Qty
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-24 text-right">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-24 text-right pr-4">
                 Unit Price
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28 text-right">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28 text-right pr-4">
                 Extended
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28">
                 Status
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">
                 Shipments
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orderData.lineItems.map((item) => (
-              <TableRow key={item.id} className="hover:bg-muted/50">
-                <TableCell className="text-muted-foreground font-mono">{item.id}</TableCell>
+            {orderData.lineItems.map((item, index) => (
+              <TableRow 
+                key={item.id} 
+                className={cn(
+                  "hover:bg-muted/50",
+                  index % 2 === 1 && "bg-muted/20"
+                )}
+              >
+                <TableCell className="text-muted-foreground font-mono text-center">{item.id}</TableCell>
                 <TableCell className="font-medium text-foreground">{item.description}</TableCell>
                 <TableCell className="text-muted-foreground font-mono text-xs">{item.sku}</TableCell>
-                <TableCell className="text-muted-foreground font-mono text-right">
+                <TableCell className="text-muted-foreground font-mono text-right pr-4">
                   {item.qtyOrdered} {item.uom}
                 </TableCell>
-                <TableCell className="text-muted-foreground font-mono text-right">
+                <TableCell className="text-muted-foreground font-mono text-right pr-4">
                   ${item.unitPrice.toFixed(2)}
                 </TableCell>
-                <TableCell className="font-medium font-mono text-right">
+                <TableCell className="font-medium font-mono text-right pr-4">
                   ${item.extendedPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </TableCell>
                 <TableCell>{getStatusBadge(item.status)}</TableCell>
@@ -635,7 +641,7 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
                       ))}
                     </div>
                   ) : (
-                    <span className="text-sm text-muted-foreground">Not yet scheduled</span>
+                    <span className="text-sm text-muted-foreground">—</span>
                   )}
                 </TableCell>
               </TableRow>
@@ -643,10 +649,13 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
           </TableBody>
         </Table>
         
-        {/* Order Totals */}
-        <div className="border-t p-4">
-          <div className="flex justify-end">
-            <div className="w-64 space-y-2">
+        {/* Order Totals - aligned with Extended column */}
+        <div className="border-t bg-muted/10">
+          <div className="flex">
+            {/* Spacer to align with table columns */}
+            <div className="flex-1" />
+            {/* Totals aligned under Extended column area */}
+            <div className="w-[280px] p-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-mono">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
@@ -659,7 +668,7 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
                 <span className="text-muted-foreground">Tax</span>
                 <span className="font-mono">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
               </div>
-              <div className="flex justify-between text-base font-semibold pt-2 border-t">
+              <div className="flex justify-between text-base font-semibold pt-2 border-t border-border">
                 <span>Total</span>
                 <span className="font-mono text-brand-blue">${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
               </div>

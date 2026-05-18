@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation"
 import { useState } from "react"
 import {
   Package,
-  Truck,
   FileText,
   HelpCircle,
   LogOut,
@@ -28,11 +27,6 @@ const mainNavItems = [
     title: "Orders",
     href: "/",
     icon: Package,
-  },
-  {
-    title: "Shipments",
-    href: "/shipments",
-    icon: Truck,
   },
   {
     title: "Documents",
@@ -158,18 +152,6 @@ export function AppSidebar() {
         </Popover>
       </div>
 
-      {/* Central Conduit Branding */}
-      <div className="px-6 pb-4">
-        <div className="flex items-center gap-2">
-          <Image
-            src="/logos/central-conduit-white.svg"
-            alt="Central Conduit"
-            width={120}
-            height={24}
-            className="h-5 w-auto opacity-60"
-          />
-        </div>
-      </div>
     </aside>
   )
 }

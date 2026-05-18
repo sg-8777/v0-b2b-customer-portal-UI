@@ -3,10 +3,16 @@
 import { AppSidebar } from "@/components/portal/app-sidebar"
 import { TopNavigation } from "@/components/portal/top-navigation"
 import { LatestDocuments } from "@/components/portal/latest-documents"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Search, Filter, Upload, FolderOpen } from "lucide-react"
+import { Search, FolderOpen } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 const folders = [
   { name: "Invoices", count: 24, color: "bg-brand-blue" },
@@ -20,50 +26,16 @@ export default function DocumentsPage() {
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
       <div className="flex-1 flex flex-col ml-64">
-        <TopNavigation 
-          title="Documents" 
-          subtitle="Access and manage your documents"
-        />
+        <TopNavigation title="Documents" />
         <main className="flex-1 p-6">
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">Documents</h1>
-              <p className="text-muted-foreground">Access and manage your documents</p>
-            </div>
-            <Button className="bg-brand-blue hover:bg-brand-blue/90">
-              <Upload className="h-4 w-4 mr-2" />
-              Upload Document
-            </Button>
-          </div>
-
-          {/* Search and Filter */}
-          <Card className="mb-6">
-            <CardContent className="p-4">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type="search"
-                    placeholder="Search documents..."
-                    className="pl-9"
-                  />
-                </div>
-                <Button variant="outline">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filter
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Folders */}
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-foreground mb-4">Folders</h2>
+            <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">Folders</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {folders.map((folder) => (
                 <Card 
                   key={folder.name} 
-                  className="cursor-pointer hover:shadow-md transition-shadow"
+                  className="cursor-pointer hover:shadow-md transition-shadow border-0 shadow-sm"
                 >
                   <CardContent className="p-4 flex items-center gap-3">
                     <div className={`p-2 rounded-lg ${folder.color}/10`}>
@@ -71,7 +43,7 @@ export default function DocumentsPage() {
                     </div>
                     <div>
                       <p className="font-medium text-foreground">{folder.name}</p>
-                      <p className="text-sm text-muted-foreground">{folder.count} files</p>
+                      <p className="text-sm text-muted-foreground font-mono">{folder.count} files</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -80,9 +52,31 @@ export default function DocumentsPage() {
           </div>
 
           {/* All Documents */}
-          <Card>
-            <CardHeader>
-              <CardTitle>All Documents</CardTitle>
+          <Card className="border-0 shadow-sm">
+            <CardHeader className="pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                {/* Search - Left aligned */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Search documents..."
+                    className="w-64 pl-9 bg-muted/50 border-0"
+                  />
+                </div>
+                {/* Type Filter */}
+                <Select defaultValue="all">
+                  <SelectTrigger className="w-36 bg-muted/50 border-0">
+                    <SelectValue placeholder="Type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="pdf">PDF</SelectItem>
+                    <SelectItem value="xlsx">Excel</SelectItem>
+                    <SelectItem value="zip">Archive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </CardHeader>
             <CardContent>
               <LatestDocuments showAll />

@@ -90,7 +90,7 @@ export function OrderFulfillmentStepper({
           Order Fulfillment Status
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Order #ORD-2024-0847 - Acme Industrial Parts
+          Order <span className="identifier">#ORD-2024-0847</span> - Acme Industrial Parts
         </p>
       </CardHeader>
       <CardContent>

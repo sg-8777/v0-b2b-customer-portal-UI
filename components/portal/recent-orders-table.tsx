@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -90,22 +91,22 @@ function OrdersTableContent() {
     <Table>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="table-header text-muted-foreground">
             Order ID
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="table-header text-muted-foreground">
             Product
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
+          <TableHead className="table-header text-muted-foreground text-right w-16">
             Qty
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
+          <TableHead className="table-header text-muted-foreground text-right w-[120px] pr-4">
             Total
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="table-header text-muted-foreground w-[110px]">
             Status
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="table-header text-muted-foreground">
             Date
           </TableHead>
           <TableHead className="w-[50px]"></TableHead>
@@ -115,23 +116,23 @@ function OrdersTableContent() {
         {orders.map((order) => {
           const status = statusStyles[order.status]
           return (
-            <TableRow key={order.id} className="group">
-              <TableCell className="font-medium text-brand-blue">
+            <TableRow key={order.id} className="group table-body">
+              <TableCell className="table-value-important identifier text-brand-blue">
                 {order.id}
               </TableCell>
               <TableCell className="max-w-[200px] truncate">
                 {order.product}
               </TableCell>
-              <TableCell className="text-right">{order.quantity}</TableCell>
-              <TableCell className="text-right font-medium">
+              <TableCell className="text-right tabular-nums">{order.quantity}</TableCell>
+              <TableCell className="money text-foreground pr-4">
                 {order.total}
               </TableCell>
-              <TableCell>
-                <Badge variant="secondary" className={status.className}>
+              <TableCell className="w-[110px]">
+                <Badge variant="secondary" className={cn(status.className, "text-xs font-semibold")}>
                   {status.label}
                 </Badge>
               </TableCell>
-              <TableCell className="text-muted-foreground">
+              <TableCell className="text-muted-foreground tabular-nums">
                 {order.date}
               </TableCell>
               <TableCell>

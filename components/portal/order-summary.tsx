@@ -21,7 +21,6 @@ import {
   Settings,
   PackageCheck,
   TruckIcon,
-  DollarSign,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -395,52 +394,6 @@ function OverviewTab({
             </CardContent>
           </Card>
 
-          {/* Order Total */}
-          <Card className="border-0 shadow-sm">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <DollarSign className="h-5 w-5 text-brand-blue" />
-                  <CardTitle className="text-lg font-semibold text-foreground">
-                    Order Total
-                  </CardTitle>
-                </div>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={onNavigateToLineItems}
-                  className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5 -mr-2"
-                >
-                  View line items
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-baseline gap-2">
-                <p className="text-3xl font-semibold text-foreground font-mono">
-                  ${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                </p>
-                <span className="text-sm text-muted-foreground">
-                  {orderData.lineItems.length} items
-                </span>
-              </div>
-              <div className="mt-3 pt-3 border-t space-y-1 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-mono">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Shipping</span>
-                  <span className="font-mono">${orderData.orderTotals.shipping.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Tax</span>
-                  <span className="font-mono">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Shipments */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
@@ -528,6 +481,15 @@ function OverviewTab({
                 <div>
                   <p className="text-muted-foreground">Order Date</p>
                   <p className="font-medium text-foreground">{orderData.orderDate}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Order Total</p>
+                  <button 
+                    onClick={onNavigateToLineItems}
+                    className="font-medium font-mono text-brand-blue hover:underline"
+                  >
+                    ${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  </button>
                 </div>
               </div>
               

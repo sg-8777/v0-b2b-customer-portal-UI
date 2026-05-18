@@ -657,34 +657,45 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <Table className="w-full">
+          <Table className="w-full table-fixed">
+            <colgroup>
+              <col className="w-[56px]" />
+              <col className="w-[420px]" />
+              <col className="w-[160px]" />
+              <col className="w-[80px]" />
+              <col className="w-[70px]" />
+              <col className="w-[120px]" />
+              <col className="w-[130px]" />
+              <col className="w-[150px]" />
+              <col className="w-[150px]" />
+            </colgroup>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-b border-border">
-                <TableHead className="table-header text-muted-foreground w-12 pl-6">
+                <TableHead className="table-header text-muted-foreground pl-6">
                   #
                 </TableHead>
                 <TableHead className="table-header text-muted-foreground">
                   Description
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground w-28">
+                <TableHead className="table-header text-muted-foreground">
                   SKU
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground w-16">
+                <TableHead className="table-header text-muted-foreground">
                   Qty
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground w-14">
+                <TableHead className="table-header text-muted-foreground">
                   UOM
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground w-24">
+                <TableHead className="table-header text-muted-foreground">
                   Unit Price
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground w-28">
+                <TableHead className="table-header text-muted-foreground">
                   Extended
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground w-28">
+                <TableHead className="table-header text-muted-foreground">
                   Status
                 </TableHead>
-                <TableHead className="table-header text-muted-foreground w-32 pr-6">
+                <TableHead className="table-header text-muted-foreground pr-6">
                   Shipments
                 </TableHead>
               </TableRow>
@@ -698,16 +709,16 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
                   <TableCell className="text-muted-foreground tabular-nums pl-6">{item.id}</TableCell>
                   <TableCell className="font-medium text-foreground">{item.description}</TableCell>
                   <TableCell className="text-sm identifier text-muted-foreground">{item.sku}</TableCell>
-                  <TableCell className="text-muted-foreground tabular-nums whitespace-nowrap">
+                  <TableCell className="text-muted-foreground tabular-nums">
                     {item.qtyOrdered}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
                     {item.uom}
                   </TableCell>
-                  <TableCell className="tabular-nums whitespace-nowrap text-muted-foreground">
+                  <TableCell className="tabular-nums text-muted-foreground">
                     ${item.unitPrice.toFixed(2)}
                   </TableCell>
-                  <TableCell className="tabular-nums whitespace-nowrap font-medium text-foreground">
+                  <TableCell className="tabular-nums font-medium text-foreground">
                     ${item.extendedPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </TableCell>
                   <TableCell>{getStatusBadge(item.status)}</TableCell>

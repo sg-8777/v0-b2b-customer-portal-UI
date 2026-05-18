@@ -290,7 +290,7 @@ export function OrdersList() {
             </Button>
 
             {/* Status Dropdown with floating label on border */}
-            <div className="relative h-10">
+            <div className="relative">
               <span className="absolute -top-2.5 left-3 px-1.5 bg-card text-xs text-muted-foreground z-10">
                 Status
               </span>
@@ -309,7 +309,7 @@ export function OrdersList() {
             </div>
 
             {/* Order Date Dropdown with floating label on border */}
-            <div className="relative h-10">
+            <div className="relative">
               <span className="absolute -top-2.5 left-3 px-1.5 bg-card text-xs text-muted-foreground z-10">
                 Order Date
               </span>

@@ -255,6 +255,7 @@ function OverviewTab({
             {orderData.milestones.map((milestone, index) => {
               const Icon = stepIcons[index]
               const isLast = index === orderData.milestones.length - 1
+              const showPartialBadge = milestone.current && orderData.status === "partially_shipped"
               return (
                 <div key={milestone.step} className="flex-1 flex flex-col items-center relative">
                   {/* Connector line */}
@@ -266,6 +267,12 @@ function OverviewTab({
                       )}
                       style={{ width: 'calc(100% - 40px)' }}
                     />
+                  )}
+                  {/* Status badge above current step */}
+                  {showPartialBadge && (
+                    <Badge className="absolute -top-6 bg-brand-orange/10 text-brand-orange border-brand-orange/20 text-xs">
+                      Partially shipped
+                    </Badge>
                   )}
                   {/* Icon circle */}
                   <div className={cn(
@@ -849,7 +856,6 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
           <h1 className="text-2xl font-semibold text-foreground">
             Order <span className="font-mono">{orderData.id}</span>
           </h1>
-          {getStatusBadge(orderData.status)}
         </div>
       </div>
 

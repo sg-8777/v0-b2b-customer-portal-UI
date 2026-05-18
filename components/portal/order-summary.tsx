@@ -502,7 +502,7 @@ function OverviewTab({
                       </p>
                     </div>
                   </div>
-                  {shipment.trackingNumber && shipment.trackingUrl ? (
+                  {shipment.trackingNumber && shipment.trackingUrl && (
                     <a 
                       href={shipment.trackingUrl} 
                       target="_blank" 
@@ -518,8 +518,6 @@ function OverviewTab({
                         <ExternalLink className="h-3 w-3" />
                       </Button>
                     </a>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">Carrier TBD</span>
                   )}
                 </div>
               ))}

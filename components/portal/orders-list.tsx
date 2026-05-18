@@ -418,7 +418,7 @@ export function OrdersList() {
                       <TableCell className="text-muted-foreground tabular-nums">
                         {order.items} items
                       </TableCell>
-                      <TableCell className="money text-foreground">
+                      <TableCell className="numeric whitespace-nowrap font-medium text-foreground">
                         {order.total}
                       </TableCell>
                       <TableCell>

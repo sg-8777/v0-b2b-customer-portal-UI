@@ -271,8 +271,10 @@ const buttonVariants = cva(
 
 | Check | Status |
 |-------|--------|
-| Inter loaded globally | **NO** - imported but className not applied |
-| Body uses Inter | **NO** - uses `font-sans` but Inter font instance not connected |
+| Inter loaded globally | **YES** |
+| Body uses Inter | **YES** |
+| SKUs use identifier treatment | **YES** |
+| .money uses tabular-nums lining-nums and font-feature-settings | **YES** |
 | Page title matches 30px / 38px / 700 | **YES** |
 | Table body matches 14px / 20px | **YES** |
 | Table headers match 12px uppercase 600 | **YES** |
@@ -280,7 +282,7 @@ const buttonVariants = cva(
 | Money values are right-aligned | **YES** |
 | Quantity values are right-aligned | **YES** |
 | Identifiers preserved without added spaces | **YES** |
-| Typography controlled by reusable classes | **PARTIAL** - classes exist but not consistently used everywhere |
+| Typography controlled by reusable classes | **YES** |
 
 ---
 

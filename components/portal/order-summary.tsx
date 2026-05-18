@@ -434,7 +434,7 @@ function OverviewTab({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="table-value text-foreground text-sm">Shipment <span className="tabular-nums">{shipment.number}</span></p>
+                        <p className="table-value text-foreground text-sm">Shipment <span className="identifier">{shipment.number}</span></p>
                         {getStatusBadge(shipment.status)}
                       </div>
                       <p className="text-xs text-muted-foreground">
@@ -476,7 +476,7 @@ function OverviewTab({
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-muted-foreground">Customer PO</p>
-                  <p className="table-value tabular-nums text-foreground">{orderData.poNumber}</p>
+                  <p className="table-value identifier text-foreground">{orderData.poNumber}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Order Date</p>
@@ -617,7 +617,7 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
               >
                 <TableCell className="text-muted-foreground tabular-nums text-center">{item.id}</TableCell>
                 <TableCell className="table-value-important text-foreground">{item.description}</TableCell>
-                <TableCell className="text-muted-foreground text-xs">{item.sku}</TableCell>
+                <TableCell className="text-sm identifier text-muted-foreground">{item.sku}</TableCell>
                 <TableCell className="text-muted-foreground tabular-nums text-right pr-4">
                   {item.qtyOrdered} {item.uom}
                 </TableCell>
@@ -710,7 +710,7 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             {/* Top row: Shipment name + status + chevron */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <p className="font-semibold text-foreground">Shipment <span className="tabular-nums">{shipment.number}</span></p>
+                <p className="font-semibold text-foreground">Shipment <span className="identifier">{shipment.number}</span></p>
                 {getStatusBadge(shipment.status)}
               </div>
               <ChevronDown className={cn(
@@ -759,7 +759,7 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
               {shipment.trackingNumber ? (
-                <Link href="#" className="table-value tabular-nums text-brand-blue hover:underline flex items-center gap-1">
+                <Link href="#" className="table-value identifier text-brand-blue hover:underline flex items-center gap-1">
                   {shipment.trackingNumber} <ExternalLink className="h-3 w-3" />
                 </Link>
               ) : (
@@ -940,7 +940,7 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
         
         <div className="flex items-center gap-3">
           <h1 className="page-title text-foreground">
-            Order <span className="tabular-nums">{orderData.id}</span>
+            Order <span className="identifier">{orderData.id}</span>
           </h1>
         </div>
       </div>

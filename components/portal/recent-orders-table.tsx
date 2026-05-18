@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -116,7 +117,7 @@ function OrdersTableContent() {
           const status = statusStyles[order.status]
           return (
             <TableRow key={order.id} className="group table-body">
-              <TableCell className="table-value-important tabular-nums text-brand-blue">
+              <TableCell className="table-value-important identifier text-brand-blue">
                 {order.id}
               </TableCell>
               <TableCell className="max-w-[200px] truncate">

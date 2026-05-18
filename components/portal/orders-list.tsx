@@ -270,7 +270,7 @@ export function OrdersList() {
       <Card className="border border-border shadow-sm">
         <CardContent className="p-0">
           {/* Filter Row */}
-          <div className="flex items-center gap-4 px-5 py-5 border-b border-border">
+          <div className="flex items-center gap-5 px-6 py-6 border-b border-border">
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -279,7 +279,7 @@ export function OrdersList() {
                 placeholder="Search by order or PO number"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-[260px] pl-9 h-10 bg-card border-border"
+                className="w-[260px] pl-9 h-10 bg-card border-border rounded-md"
               />
             </div>
 
@@ -289,9 +289,11 @@ export function OrdersList() {
               Filters
             </Button>
 
-            {/* Status Dropdown with label above */}
-            <div className="flex flex-col gap-1">
-              <span className="text-xs text-muted-foreground">Status</span>
+            {/* Status Dropdown with floating label on border */}
+            <div className="relative pt-2">
+              <span className="absolute -top-0.5 left-3 px-1.5 bg-card text-xs text-muted-foreground z-10">
+                Status
+              </span>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-[150px] h-10 bg-card border-border">
                   <SelectValue placeholder="All Statuses" />
@@ -306,9 +308,11 @@ export function OrdersList() {
               </Select>
             </div>
 
-            {/* Order Date Dropdown with label above */}
-            <div className="flex flex-col gap-1">
-              <span className="text-xs text-muted-foreground">Order Date</span>
+            {/* Order Date Dropdown with floating label on border */}
+            <div className="relative pt-2">
+              <span className="absolute -top-0.5 left-3 px-1.5 bg-card text-xs text-muted-foreground z-10">
+                Order Date
+              </span>
               <Select value={dateFilter} onValueChange={setDateFilter}>
                 <SelectTrigger className="w-[140px] h-10 bg-card border-border">
                   <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
@@ -327,21 +331,19 @@ export function OrdersList() {
             {/* Spacer */}
             <div className="flex-1" />
 
-            {/* Clear Filters */}
-            {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearFilters}
-                className="h-10 gap-2 text-muted-foreground hover:text-foreground"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Clear filters
-              </Button>
-            )}
+            {/* Clear Filters - always show */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              className="h-10 gap-2 text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Clear filters
+            </Button>
 
             {/* Results Count */}
-            <span className="text-sm font-medium text-foreground">
+            <span className="text-sm font-semibold text-foreground">
               {filteredOrders.length} results
             </span>
           </div>

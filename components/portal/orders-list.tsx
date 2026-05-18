@@ -270,7 +270,7 @@ export function OrdersList() {
       <Card className="border border-border shadow-sm">
         <CardContent className="p-0">
           {/* Filter Row */}
-          <div className="flex flex-wrap items-center gap-3 p-4 border-b border-border">
+          <div className="flex items-center gap-3 px-4 py-4 border-b border-border">
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -351,90 +351,92 @@ export function OrdersList() {
           </div>
 
           {/* Table */}
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent border-b border-border">
-                <TableHead className="table-header text-muted-foreground pl-4 w-[160px]">
-                  Order
-                </TableHead>
-                <TableHead className="table-header text-muted-foreground w-[130px]">
-                  PO Number
-                </TableHead>
-                <TableHead 
-                  className="table-header text-muted-foreground cursor-pointer select-none w-[150px]"
-                  onClick={() => toggleSort("orderDate")}
-                >
-                  <div className="flex items-center gap-1">
-                    Order Date
-                    <ChevronDown className={cn(
-                      "h-3.5 w-3.5 transition-transform",
-                      sortColumn === "orderDate" && sortDirection === "asc" && "rotate-180"
-                    )} />
-                  </div>
-                </TableHead>
-                <TableHead className="table-header text-muted-foreground text-right w-[90px]">
-                  Items
-                </TableHead>
-                <TableHead className="table-header text-muted-foreground text-right w-[120px]">
-                  Total
-                </TableHead>
-                <TableHead className="table-header text-muted-foreground w-[130px]">
-                  Status
-                </TableHead>
-                <TableHead className="table-header text-muted-foreground w-[130px]">
-                  Est. Delivery
-                </TableHead>
-                <TableHead className="w-10 pr-4"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredOrders.map((order) => {
-                const status = statusConfig[order.status]
-                const StatusIcon = status.icon
-                return (
-                  <TableRow 
-                    key={order.id} 
-                    className="group cursor-pointer table-body h-14 hover:bg-muted/50 transition-colors"
-                    onClick={() => handleRowClick(order.id)}
+          <div className="overflow-x-auto">
+            <Table className="w-auto min-w-full">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent border-b border-border">
+                  <TableHead className="table-header text-muted-foreground pl-4 w-[170px]">
+                    Order
+                  </TableHead>
+                  <TableHead className="table-header text-muted-foreground w-[140px]">
+                    PO Number
+                  </TableHead>
+                  <TableHead 
+                    className="table-header text-muted-foreground cursor-pointer select-none w-[170px]"
+                    onClick={() => toggleSort("orderDate")}
                   >
-                    <TableCell className="table-value-important text-foreground identifier pl-4 w-[160px]">
-                      {order.orderNumber}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground identifier w-[130px]">
-                      {order.poNumber}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground w-[150px]">
-                      <div className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5" />
-                        <span className="tabular-nums">{order.orderDate}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-right tabular-nums w-[90px]">
-                      {order.items} items
-                    </TableCell>
-                    <TableCell className="money text-foreground w-[120px]">
-                      {order.total}
-                    </TableCell>
-                    <TableCell className="w-[130px]">
-                      <Badge
-                        variant="outline"
-                        className={cn("gap-1 text-xs font-medium px-2 py-0.5", status.color)}
-                      >
-                        <StatusIcon className="h-3 w-3" />
-                        {status.label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground tabular-nums w-[130px]">
-                      {order.estimatedDelivery}
-                    </TableCell>
-                    <TableCell className="pr-4 w-10">
-                      <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+                    <div className="flex items-center gap-1">
+                      Order Date
+                      <ChevronDown className={cn(
+                        "h-3.5 w-3.5 transition-transform",
+                        sortColumn === "orderDate" && sortDirection === "asc" && "rotate-180"
+                      )} />
+                    </div>
+                  </TableHead>
+                  <TableHead className="table-header text-muted-foreground text-right w-[90px]">
+                    Items
+                  </TableHead>
+                  <TableHead className="table-header text-muted-foreground text-right w-[140px]">
+                    Total
+                  </TableHead>
+                  <TableHead className="table-header text-muted-foreground w-[160px]">
+                    Status
+                  </TableHead>
+                  <TableHead className="table-header text-muted-foreground w-[160px]">
+                    Est. Delivery
+                  </TableHead>
+                  <TableHead className="w-auto"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredOrders.map((order) => {
+                  const status = statusConfig[order.status]
+                  const StatusIcon = status.icon
+                  return (
+                    <TableRow 
+                      key={order.id} 
+                      className="group cursor-pointer table-body h-[60px] hover:bg-muted/50 transition-colors"
+                      onClick={() => handleRowClick(order.id)}
+                    >
+                      <TableCell className="table-value-important text-foreground identifier pl-4 w-[170px]">
+                        {order.orderNumber}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground identifier w-[140px]">
+                        {order.poNumber}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground w-[170px]">
+                        <div className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5" />
+                          <span className="tabular-nums">{order.orderDate}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-right tabular-nums w-[90px]">
+                        {order.items} items
+                      </TableCell>
+                      <TableCell className="money text-foreground w-[140px]">
+                        {order.total}
+                      </TableCell>
+                      <TableCell className="w-[160px]">
+                        <Badge
+                          variant="outline"
+                          className={cn("gap-1 text-xs font-medium px-2 py-0.5", status.color)}
+                        >
+                          <StatusIcon className="h-3 w-3" />
+                          {status.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground tabular-nums w-[160px]">
+                        {order.estimatedDelivery}
+                      </TableCell>
+                      <TableCell className="pr-4 w-auto">
+                        <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </div>
 
           {filteredOrders.length === 0 && (
             <div className="py-12 text-center">

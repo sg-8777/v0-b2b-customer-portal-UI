@@ -647,41 +647,15 @@ function OverviewTab({
 }
 
 function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmentId: string) => void }) {
-  // Calculate line item summary stats
-  const totalItems = orderData.lineItems.length
-  const shippedCount = orderData.lineItems.filter(i => i.status === "shipped").length
-  const partialCount = orderData.lineItems.filter(i => i.status === "partially_shipped").length
-  const processingCount = orderData.lineItems.filter(i => i.status === "processing").length
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6">
       {/* Left: Line Items Table Card */}
-      <div className="lg:col-span-2">
+      <div>
         <Card className="border border-border shadow-sm">
           <CardContent className="p-0">
             {/* Card Header */}
             <div className="px-6 py-4 border-b border-border">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-semibold text-foreground">Line items</h3>
-                  <p className="text-sm text-muted-foreground mt-0.5">
-                    {totalItems} items · {shippedCount} shipped · {partialCount} partial · {processingCount} processing
-                  </p>
-                </div>
-                {/* Compact progress bar */}
-                <div className="flex items-center gap-3">
-                  <div className="w-32 h-2 rounded-full bg-muted overflow-hidden flex">
-                    <div 
-                      className="bg-brand-blue transition-all" 
-                      style={{ width: `${(shippedCount / totalItems) * 100}%` }}
-                    />
-                    <div 
-                      className="bg-brand-orange transition-all" 
-                      style={{ width: `${(partialCount / totalItems) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
+              <h3 className="text-base font-semibold text-foreground">Line items</h3>
             </div>
 
             {/* Table */}
@@ -766,7 +740,7 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
       </div>
 
       {/* Right: Order Summary Card */}
-      <div className="lg:col-span-1">
+      <div>
         <Card className="border border-border shadow-sm">
           <CardHeader className="pb-4">
             <CardTitle className="text-base font-semibold text-foreground">Order summary</CardTitle>

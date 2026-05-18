@@ -15,6 +15,8 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  ClipboardList,
+  StickyNote,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -227,13 +229,16 @@ function OverviewTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column */}
         <div className="space-y-6">
-          {/* Fulfillment Progress */}
+          {/* Line Items Progress */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  Line Items
-                </CardTitle>
+                <div className="flex items-center gap-2">
+                  <Package className="h-5 w-5 text-brand-blue" />
+                  <CardTitle className="text-base font-semibold text-foreground">
+                    Line Items
+                  </CardTitle>
+                </div>
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -288,9 +293,12 @@ function OverviewTab({
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  Shipments
-                </CardTitle>
+                <div className="flex items-center gap-2">
+                  <Truck className="h-5 w-5 text-brand-blue" />
+                  <CardTitle className="text-base font-semibold text-foreground">
+                    Shipments
+                  </CardTitle>
+                </div>
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -351,9 +359,12 @@ function OverviewTab({
           {/* Order Details */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                Order Details
-              </CardTitle>
+              <div className="flex items-center gap-2">
+                <ClipboardList className="h-5 w-5 text-brand-blue" />
+                <CardTitle className="text-base font-semibold text-foreground">
+                  Order Details
+                </CardTitle>
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Order Info */}
@@ -402,9 +413,12 @@ function OverviewTab({
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  Documents
-                </CardTitle>
+                <div className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-brand-blue" />
+                  <CardTitle className="text-base font-semibold text-foreground">
+                    Documents
+                  </CardTitle>
+                </div>
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -601,7 +615,10 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
           
           {/* Contents Table */}
           <div className="mt-4">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Contents</p>
+            <div className="flex items-center gap-2 mb-3">
+              <Package className="h-4 w-4 text-brand-blue" />
+              <p className="text-sm font-semibold text-foreground">Contents</p>
+            </div>
             <div className="max-w-xl">
               <Table>
                 <TableHeader>
@@ -634,7 +651,10 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
           {/* Documents Section */}
           {shipment.documents && shipment.documents.length > 0 && (
             <div className="mt-6 pt-4 border-t">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Documents</p>
+              <div className="flex items-center gap-2 mb-3">
+                <FileText className="h-4 w-4 text-brand-blue" />
+                <p className="text-sm font-semibold text-foreground">Documents</p>
+              </div>
               <div className="space-y-2">
                 {shipment.documents.map((doc, idx) => (
                   <div

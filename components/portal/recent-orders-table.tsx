@@ -90,22 +90,22 @@ function OrdersTableContent() {
     <Table>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Order ID
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Product
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
+          <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
             Qty
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider text-right">
+          <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
             Total
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Status
           </TableHead>
-          <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Date
           </TableHead>
           <TableHead className="w-[50px]"></TableHead>
@@ -116,14 +116,14 @@ function OrdersTableContent() {
           const status = statusStyles[order.status]
           return (
             <TableRow key={order.id} className="group">
-              <TableCell className="font-medium text-brand-blue">
+              <TableCell className="font-medium font-mono text-brand-blue">
                 {order.id}
               </TableCell>
               <TableCell className="max-w-[200px] truncate">
                 {order.product}
               </TableCell>
-              <TableCell className="text-right">{order.quantity}</TableCell>
-              <TableCell className="text-right font-medium">
+              <TableCell className="text-right font-mono">{order.quantity}</TableCell>
+              <TableCell className="text-right font-medium font-mono">
                 {order.total}
               </TableCell>
               <TableCell>

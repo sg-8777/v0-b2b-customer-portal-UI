@@ -580,28 +580,28 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-b bg-muted/30">
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-10 text-center">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-10 text-center">
                 #
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider min-w-[200px]">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider min-w-[200px]">
                 Description
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28">
                 SKU
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-16 text-right pr-4">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-16 text-right pr-4">
                 Qty
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-24 text-right pr-4">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-24 text-right pr-4">
                 Unit Price
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28 text-right pr-4">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28 text-right pr-4">
                 Extended
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28">
                 Status
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">
+              <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-32">
                 Shipments
               </TableHead>
             </TableRow>
@@ -786,10 +786,10 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="text-xs font-medium text-muted-foreground w-12">Line</TableHead>
-                    <TableHead className="text-xs font-medium text-muted-foreground">Description</TableHead>
-                    <TableHead className="text-xs font-medium text-muted-foreground text-right w-20">Qty</TableHead>
-                    <TableHead className="text-xs font-medium text-muted-foreground w-12">UoM</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">Line</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Description</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right w-20">Qty</TableHead>
+                    <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-12">UoM</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

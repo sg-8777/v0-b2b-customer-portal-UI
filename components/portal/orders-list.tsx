@@ -259,25 +259,25 @@ export function OrdersList() {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Order
                 </TableHead>
-                <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   PO Number
                 </TableHead>
-                <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Order Date
                 </TableHead>
-                <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
                   Items
                 </TableHead>
-                <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
                   Total
                 </TableHead>
-                <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Status
                 </TableHead>
-                <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Est. Delivery
                 </TableHead>
                 <TableHead className="w-10"></TableHead>
@@ -306,10 +306,10 @@ export function OrdersList() {
                         {order.orderDate}
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="text-muted-foreground text-right">
                       <span className="font-mono">{order.items}</span> items
                     </TableCell>
-                    <TableCell className="font-medium text-foreground font-mono">
+                    <TableCell className="font-medium text-foreground font-mono text-right">
                       {order.total}
                     </TableCell>
                     <TableCell>

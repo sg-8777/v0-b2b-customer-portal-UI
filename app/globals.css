@@ -145,12 +145,8 @@
   }
 }
 
-/* Tabular numbers for consistent numeric alignment */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Apply tabular nums to common numeric elements */
-.font-mono {
+/* Numeric data class - uses Inter with tabular numbers for consistent alignment */
+.numeric {
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }

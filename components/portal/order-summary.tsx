@@ -241,7 +241,7 @@ function ShipmentBadge({
   return (
     <button 
       onClick={() => onNavigateToShipment(shipmentId)}
-      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium font-mono bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/20 transition-colors"
+        className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium numeric bg-slate-100 text-slate-700 border border-slate-200 hover:bg-brand-blue/10 hover:text-brand-blue hover:border-brand-blue/20 transition-colors"
     >
       <Truck className="h-3 w-3 mr-1" />
       {shipmentId}-{qty}
@@ -434,7 +434,7 @@ function OverviewTab({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-medium text-foreground text-sm">Shipment <span className="font-mono">{shipment.number}</span></p>
+                        <p className="font-medium text-foreground text-sm">Shipment <span className="numeric">{shipment.number}</span></p>
                         {getStatusBadge(shipment.status)}
                       </div>
                       <p className="text-xs text-muted-foreground">
@@ -476,7 +476,7 @@ function OverviewTab({
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-muted-foreground">Customer PO</p>
-                  <p className="font-medium font-mono text-foreground">{orderData.poNumber}</p>
+                  <p className="font-medium numeric text-foreground">{orderData.poNumber}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Order Date</p>
@@ -486,7 +486,7 @@ function OverviewTab({
                   <p className="text-muted-foreground">Order Total</p>
                   <button 
                     onClick={onNavigateToLineItems}
-                    className="font-medium font-mono text-brand-blue hover:underline"
+                    className="font-medium numeric text-brand-blue hover:underline"
                   >
                     ${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </button>
@@ -517,7 +517,7 @@ function OverviewTab({
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Order Notes</p>
                 <div className="text-sm">
                   <p className="font-medium text-foreground">{orderData.shipTo.contactName}</p>
-                  <p className="text-muted-foreground font-mono">{orderData.shipTo.contactPhone}</p>
+                  <p className="text-muted-foreground numeric">{orderData.shipTo.contactPhone}</p>
                 </div>
               </div>
             </CardContent>
@@ -615,16 +615,16 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
                   index % 2 === 1 && "bg-muted/20"
                 )}
               >
-                <TableCell className="text-muted-foreground font-mono text-center">{item.id}</TableCell>
+                <TableCell className="text-muted-foreground numeric text-center">{item.id}</TableCell>
                 <TableCell className="font-medium text-foreground">{item.description}</TableCell>
-                <TableCell className="text-muted-foreground font-mono text-xs">{item.sku}</TableCell>
-                <TableCell className="text-muted-foreground font-mono text-right pr-4">
+                <TableCell className="text-muted-foreground text-xs">{item.sku}</TableCell>
+                <TableCell className="text-muted-foreground numeric text-right pr-4">
                   {item.qtyOrdered} {item.uom}
                 </TableCell>
-                <TableCell className="text-muted-foreground font-mono text-right pr-4">
+                <TableCell className="text-muted-foreground numeric text-right pr-4">
                   ${item.unitPrice.toFixed(2)}
                 </TableCell>
-                <TableCell className="font-medium font-mono text-right pr-4">
+                <TableCell className="font-medium numeric text-right pr-4">
                   ${item.extendedPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </TableCell>
                 <TableCell>{getStatusBadge(item.status)}</TableCell>
@@ -658,19 +658,19 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
             <div className="w-[280px] p-4 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-mono">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                <span className="numeric">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Shipping</span>
-                <span className="font-mono">${orderData.orderTotals.shipping.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                <span className="numeric">${orderData.orderTotals.shipping.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Tax</span>
-                <span className="font-mono">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                <span className="numeric">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
               </div>
               <div className="flex justify-between text-base font-semibold pt-2 border-t border-border">
                 <span>Total</span>
-                <span className="font-mono text-brand-blue">${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                <span className="numeric text-brand-blue">${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
               </div>
             </div>
           </div>
@@ -710,7 +710,7 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             {/* Top row: Shipment name + status + chevron */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <p className="font-semibold text-foreground">Shipment <span className="font-mono">{shipment.number}</span></p>
+                <p className="font-semibold text-foreground">Shipment <span className="numeric">{shipment.number}</span></p>
                 {getStatusBadge(shipment.status)}
               </div>
               <ChevronDown className={cn(
@@ -759,7 +759,7 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
               {shipment.trackingNumber ? (
-                <Link href="#" className="font-mono font-medium text-brand-blue hover:underline flex items-center gap-1">
+                <Link href="#" className="numeric font-medium text-brand-blue hover:underline flex items-center gap-1">
                   {shipment.trackingNumber} <ExternalLink className="h-3 w-3" />
                 </Link>
               ) : (
@@ -795,14 +795,14 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
                 <TableBody>
                   {shipment.contents.map((item, idx) => (
                     <TableRow key={idx} className="hover:bg-transparent">
-                      <TableCell className="text-muted-foreground font-mono">{item.line}</TableCell>
+                      <TableCell className="text-muted-foreground numeric">{item.line}</TableCell>
                       <TableCell className="text-foreground">
                         {item.description}
                         {item.note && (
                           <span className="text-brand-orange ml-1">({item.note})</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right font-medium font-mono">{item.qty}</TableCell>
+                      <TableCell className="text-right font-medium numeric">{item.qty}</TableCell>
                       <TableCell className="text-muted-foreground">{item.uom}</TableCell>
                     </TableRow>
                   ))}
@@ -940,7 +940,7 @@ export function OrderSummary({ orderId }: OrderSummaryProps) {
         
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold text-foreground">
-            Order <span className="font-mono">{orderData.id}</span>
+            Order <span className="numeric">{orderData.id}</span>
           </h1>
         </div>
       </div>

@@ -116,14 +116,14 @@ function OrdersTableContent() {
           const status = statusStyles[order.status]
           return (
             <TableRow key={order.id} className="group">
-              <TableCell className="font-medium font-mono text-brand-blue">
+              <TableCell className="font-medium numeric text-brand-blue">
                 {order.id}
               </TableCell>
               <TableCell className="max-w-[200px] truncate">
                 {order.product}
               </TableCell>
-              <TableCell className="text-right font-mono">{order.quantity}</TableCell>
-              <TableCell className="text-right font-medium font-mono">
+              <TableCell className="text-right numeric">{order.quantity}</TableCell>
+              <TableCell className="text-right font-medium numeric">
                 {order.total}
               </TableCell>
               <TableCell>

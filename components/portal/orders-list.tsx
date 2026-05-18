@@ -259,25 +259,25 @@ export function OrdersList() {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <TableHead className="table-header text-muted-foreground">
                   Order
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <TableHead className="table-header text-muted-foreground">
                   PO Number
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <TableHead className="table-header text-muted-foreground">
                   Order Date
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
+                <TableHead className="table-header text-muted-foreground text-right w-20">
                   Items
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right w-[140px]">
+                <TableHead className="table-header text-muted-foreground text-right w-[140px] pr-6">
                   Total
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <TableHead className="table-header text-muted-foreground w-[130px]">
                   Status
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <TableHead className="table-header text-muted-foreground">
                   Est. Delivery
                 </TableHead>
                 <TableHead className="w-10"></TableHead>
@@ -288,8 +288,8 @@ export function OrdersList() {
                 const status = statusConfig[order.status]
                 const StatusIcon = status.icon
                 return (
-                  <TableRow key={order.id} className="group cursor-pointer">
-                    <TableCell className="font-medium text-foreground numeric">
+                  <TableRow key={order.id} className="group cursor-pointer table-body">
+                    <TableCell className="table-value-important text-foreground tabular-nums">
                       <Link 
                         href={`/orders/${order.id}`}
                         className="hover:text-brand-blue transition-colors"
@@ -297,31 +297,31 @@ export function OrdersList() {
                         {order.orderNumber}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-muted-foreground numeric">
+                    <TableCell className="text-muted-foreground tabular-nums">
                       {order.poNumber}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="text-muted-foreground tabular-nums">
                       <div className="flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5" />
                         {order.orderDate}
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-right">
-                      <span className="numeric">{order.items}</span> items
+                    <TableCell className="text-muted-foreground text-right tabular-nums">
+                      {order.items} items
                     </TableCell>
-                    <TableCell className="text-right tabular-nums whitespace-nowrap font-medium text-foreground">
+                    <TableCell className="money text-foreground pr-6">
                       {order.total}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="w-[130px]">
                       <Badge
                         variant="outline"
-                        className={cn("gap-1.5 font-medium", status.color)}
+                        className={cn("gap-1.5 text-xs font-semibold", status.color)}
                       >
                         <StatusIcon className="h-3 w-3" />
                         {status.label}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="text-muted-foreground tabular-nums">
                       {order.estimatedDelivery}
                     </TableCell>
                     <TableCell>

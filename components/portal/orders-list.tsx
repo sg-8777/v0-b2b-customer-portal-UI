@@ -272,7 +272,7 @@ export function OrdersList() {
           {/* Filter Row */}
           <div className="flex items-center gap-5 px-6 py-6 border-b border-border">
             {/* Search */}
-            <div className="relative mt-2.5">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
@@ -284,12 +284,10 @@ export function OrdersList() {
             </div>
 
             {/* Filters Button */}
-            <div className="mt-2.5">
-              <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-card">
-                <Filter className="h-4 w-4" />
-                Filters
-              </Button>
-            </div>
+            <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-card">
+              <Filter className="h-4 w-4" />
+              Filters
+            </Button>
 
             {/* Status Dropdown with floating label on border */}
             <div className="relative">
@@ -334,17 +332,15 @@ export function OrdersList() {
             <div className="flex-1" />
 
             {/* Clear Filters - always show */}
-            <div className="mt-2.5">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={clearFilters}
-                className="h-10 gap-2 text-muted-foreground hover:text-foreground bg-card"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Clear filters
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={clearFilters}
+              className="h-10 gap-2 text-muted-foreground hover:text-foreground bg-card"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Clear filters
+            </Button>
           </div>
 
           {/* Table */}

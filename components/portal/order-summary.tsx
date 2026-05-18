@@ -17,6 +17,9 @@ import {
   AlertCircle,
   ClipboardList,
   StickyNote,
+  CircleCheck,
+  Settings,
+  PackageCheck,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -42,6 +45,14 @@ const orderData = {
   projectName: "Crestline pipeline phase 2",
   orderDate: "Apr 28, 2026",
   status: "partially_shipped" as const,
+  
+  // Order milestones for progress stepper
+  milestones: [
+    { step: "Order Placed", date: "Apr 28, 2026", completed: true },
+    { step: "Processing", date: "Apr 29, 2026", completed: true },
+    { step: "Shipped", date: "May 8, 2026", completed: true, current: true },
+    { step: "Delivered", date: "Est. May 19, 2026", completed: false },
+  ],
   
   // Ship To address
   shipTo: {
@@ -223,9 +234,66 @@ function OverviewTab({
   const fullyShipped = orderData.lineItems.filter(i => i.status === "shipped").length
   const partiallyShipped = orderData.lineItems.filter(i => i.status === "partially_shipped").length
   const processing = orderData.lineItems.filter(i => i.status === "processing").length
+
+  // Icons for each milestone step
+  const stepIcons = [ClipboardList, Settings, Truck, PackageCheck]
   
   return (
     <div className="space-y-6">
+      {/* Order Fulfillment Progress - Full Width */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-2">
+          <div className="flex items-center gap-2">
+            <CircleCheck className="h-5 w-5 text-brand-blue" />
+            <CardTitle className="text-base font-semibold text-foreground">
+              Order Fulfillment Progress
+            </CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-start justify-between">
+            {orderData.milestones.map((milestone, index) => {
+              const Icon = stepIcons[index]
+              const isLast = index === orderData.milestones.length - 1
+              return (
+                <div key={milestone.step} className="flex-1 flex flex-col items-center relative">
+                  {/* Connector line */}
+                  {!isLast && (
+                    <div 
+                      className={cn(
+                        "absolute top-5 left-[calc(50%+20px)] right-0 h-0.5",
+                        milestone.completed ? "bg-brand-blue" : "bg-muted"
+                      )}
+                      style={{ width: 'calc(100% - 40px)' }}
+                    />
+                  )}
+                  {/* Icon circle */}
+                  <div className={cn(
+                    "h-10 w-10 rounded-full flex items-center justify-center z-10",
+                    milestone.completed 
+                      ? "bg-brand-blue text-white" 
+                      : "bg-muted text-muted-foreground"
+                  )}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  {/* Label */}
+                  <p className={cn(
+                    "text-sm font-medium mt-2 text-center",
+                    milestone.current ? "text-foreground" : milestone.completed ? "text-foreground" : "text-muted-foreground"
+                  )}>
+                    {milestone.step}
+                  </p>
+                  {/* Date */}
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {milestone.date}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column */}
         <div className="space-y-6">

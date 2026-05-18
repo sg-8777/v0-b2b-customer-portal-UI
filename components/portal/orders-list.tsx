@@ -270,7 +270,7 @@ export function OrdersList() {
       <Card className="border border-border shadow-sm">
         <CardContent className="p-0">
           {/* Filter Row */}
-          <div className="flex items-center gap-5 px-6 py-6 border-b border-border">
+          <div className="flex items-center gap-5 px-6 pt-8 pb-6 border-b border-border">
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

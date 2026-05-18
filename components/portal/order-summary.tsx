@@ -347,6 +347,9 @@ function OverviewTab({
               const Icon = stepIcons[index]
               const isLast = index === orderData.milestones.length - 1
               const showPartialBadge = milestone.current && orderData.status === "partially_shipped"
+              // Line should be blue only if the NEXT step is completed or current
+              const nextMilestone = orderData.milestones[index + 1]
+              const lineIsComplete = nextMilestone?.completed || nextMilestone?.current
               return (
                 <div key={milestone.step} className="flex-1 flex flex-col items-center relative">
                   {/* Connector line */}
@@ -354,7 +357,7 @@ function OverviewTab({
                     <div 
                       className={cn(
                         "absolute top-5 left-[calc(50%+20px)] right-0 h-0.5",
-                        milestone.completed ? "bg-brand-blue" : "bg-muted"
+                        lineIsComplete ? "bg-brand-blue" : "bg-muted"
                       )}
                       style={{ width: 'calc(100% - 40px)' }}
                     />

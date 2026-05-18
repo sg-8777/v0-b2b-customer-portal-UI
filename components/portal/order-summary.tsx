@@ -274,7 +274,7 @@ function OverviewTab({
           <div className="flex items-center gap-2">
             <CircleCheck className="h-5 w-5 text-brand-blue" />
             <CardTitle className="card-title text-foreground">
-              Order Fulfillment Progress
+                  Order Fulfillment Status
             </CardTitle>
           </div>
         </CardHeader>

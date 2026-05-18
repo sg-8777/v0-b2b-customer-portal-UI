@@ -340,22 +340,16 @@ function OverviewTab({
       {/* Order Fulfillment Progress - Full Width */}
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
-            <CardTitle className="card-title text-foreground">
-              Order Fulfillment Progress
-            </CardTitle>
-            {orderData.status === "partially_shipped" && (
-              <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">
-                Partially shipped
-              </Badge>
-            )}
-          </div>
+          <CardTitle className="card-title text-foreground">
+            Order Fulfillment Progress
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-start justify-between pt-2">
             {orderData.milestones.map((milestone, index) => {
               const Icon = stepIcons[index]
               const isLast = index === orderData.milestones.length - 1
+              const showPartialBadge = milestone.current && orderData.status === "partially_shipped"
               return (
                 <div key={milestone.step} className="flex-1 flex flex-col items-center relative">
                   {/* Connector line */}
@@ -367,6 +361,12 @@ function OverviewTab({
                       )}
                       style={{ width: 'calc(100% - 40px)' }}
                     />
+                  )}
+                  {/* Partially shipped badge - positioned above the current step */}
+                  {showPartialBadge && (
+                    <Badge className="absolute -top-6 bg-brand-orange/10 text-brand-orange border-brand-orange/20 text-xs">
+                      Partially shipped
+                    </Badge>
                   )}
                   {/* Icon circle */}
                   <div className={cn(

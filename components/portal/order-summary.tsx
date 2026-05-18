@@ -21,6 +21,7 @@ import {
   Settings,
   PackageCheck,
   TruckIcon,
+  DollarSign,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -67,49 +68,77 @@ const orderData = {
     contactPhone: "(713) 555-0142",
   },
   
-  // Line items with shipment info
+  // Line items with shipment info and pricing
   lineItems: [
     {
       id: 1,
       description: '3" SCH40 PVC pipe',
+      sku: "PVC-3-SCH40",
       qtyOrdered: 50,
       qtyShipped: 50,
+      unitPrice: 12.50,
+      extendedPrice: 625.00,
+      uom: "ft",
       status: "shipped" as const,
       shipments: [{ id: "S1", qty: 50 }],
     },
     {
       id: 2,
       description: '4" SCH40 PVC pipe',
+      sku: "PVC-4-SCH40",
       qtyOrdered: 40,
       qtyShipped: 40,
+      unitPrice: 18.75,
+      extendedPrice: 750.00,
+      uom: "ft",
       status: "shipped" as const,
       shipments: [{ id: "S1", qty: 40 }],
     },
     {
       id: 3,
       description: '4" Custom welded fitting',
+      sku: "CWF-4-CUST",
       qtyOrdered: 20,
       qtyShipped: 12,
+      unitPrice: 85.00,
+      extendedPrice: 1700.00,
+      uom: "ea",
       status: "partially_shipped" as const,
       shipments: [{ id: "S1", qty: 12 }, { id: "S2", qty: 8 }],
     },
     {
       id: 4,
       description: '6" Custom flange assembly',
+      sku: "CFA-6-CUST",
       qtyOrdered: 6,
       qtyShipped: 0,
+      unitPrice: 145.00,
+      extendedPrice: 870.00,
+      uom: "ea",
       status: "processing" as const,
       shipments: [],
     },
     {
       id: 5,
       description: "Pipe support brackets",
+      sku: "PSB-STD-100",
       qtyOrdered: 30,
       qtyShipped: 30,
+      unitPrice: 21.50,
+      extendedPrice: 645.00,
+      uom: "ea",
       status: "shipped" as const,
       shipments: [{ id: "S1", qty: 30 }],
     },
   ],
+
+  // Order totals
+  orderTotals: {
+    subtotal: 4590.00,
+    shipping: 0.00,
+    tax: 340.00,
+    total: 4930.00,
+  },
   
   // Shipments
   shipments: [
@@ -366,6 +395,52 @@ function OverviewTab({
             </CardContent>
           </Card>
 
+          {/* Order Total */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="h-5 w-5 text-brand-blue" />
+                  <CardTitle className="text-lg font-semibold text-foreground">
+                    Order Total
+                  </CardTitle>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={onNavigateToLineItems}
+                  className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5 -mr-2"
+                >
+                  View line items
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-baseline gap-2">
+                <p className="text-3xl font-semibold text-foreground font-mono">
+                  ${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </p>
+                <span className="text-sm text-muted-foreground">
+                  {orderData.lineItems.length} items
+                </span>
+              </div>
+              <div className="mt-3 pt-3 border-t space-y-1 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-mono">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Shipping</span>
+                  <span className="font-mono">${orderData.orderTotals.shipping.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Tax</span>
+                  <span className="font-mono">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Shipments */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
@@ -549,14 +624,23 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
               <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 Description
               </TableHead>
-              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-24">
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28">
+                SKU
+              </TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-20 text-right">
                 Qty
+              </TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-24 text-right">
+                Unit Price
+              </TableHead>
+              <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-28 text-right">
+                Extended
               </TableHead>
               <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">
                 Status
               </TableHead>
               <TableHead className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                On shipments
+                Shipments
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -565,8 +649,15 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
               <TableRow key={item.id} className="hover:bg-muted/50">
                 <TableCell className="text-muted-foreground font-mono">{item.id}</TableCell>
                 <TableCell className="font-medium text-foreground">{item.description}</TableCell>
-                <TableCell className="text-muted-foreground font-mono">
-                  {item.qtyShipped} of {item.qtyOrdered}
+                <TableCell className="text-muted-foreground font-mono text-xs">{item.sku}</TableCell>
+                <TableCell className="text-muted-foreground font-mono text-right">
+                  {item.qtyOrdered} {item.uom}
+                </TableCell>
+                <TableCell className="text-muted-foreground font-mono text-right">
+                  ${item.unitPrice.toFixed(2)}
+                </TableCell>
+                <TableCell className="font-medium font-mono text-right">
+                  ${item.extendedPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </TableCell>
                 <TableCell>{getStatusBadge(item.status)}</TableCell>
                 <TableCell>
@@ -589,6 +680,30 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
             ))}
           </TableBody>
         </Table>
+        
+        {/* Order Totals */}
+        <div className="border-t p-4">
+          <div className="flex justify-end">
+            <div className="w-64 space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="font-mono">${orderData.orderTotals.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Shipping</span>
+                <span className="font-mono">${orderData.orderTotals.shipping.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Tax</span>
+                <span className="font-mono">${orderData.orderTotals.tax.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              </div>
+              <div className="flex justify-between text-base font-semibold pt-2 border-t">
+                <span>Total</span>
+                <span className="font-mono text-brand-blue">${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </CardContent>
     </Card>
   )

@@ -1,9 +1,8 @@
 import { AppSidebar } from "@/components/portal/app-sidebar"
 import { OrdersList } from "@/components/portal/orders-list"
-import { Package, Bell } from "lucide-react"
+import { Package, Bell, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
 
 export default function OrdersPage() {
   return (
@@ -12,21 +11,21 @@ export default function OrdersPage() {
       <AppSidebar />
 
       {/* Main Content */}
-      <div className="flex-1 ml-64">
-        <main className="p-6 space-y-6">
-          {/* Page Header Card */}
-          <Card className="border border-border shadow-sm">
-            <div className="flex items-center justify-between p-5">
-              <div className="flex items-center gap-4">
-                <div className="h-11 w-11 rounded-xl bg-brand-navy/10 flex items-center justify-center flex-shrink-0">
-                  <Package className="h-5 w-5 text-brand-navy" />
-                </div>
-                <div>
-                  <h1 className="page-title text-foreground">Orders</h1>
-                  <p className="text-sm text-muted-foreground">View and manage all your orders</p>
-                </div>
+      <div className="flex-1 ml-64 flex flex-col">
+        {/* Full-width Page Header Bar */}
+        <header className="bg-card border-b border-border px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-11 w-11 rounded-xl bg-brand-navy/10 flex items-center justify-center flex-shrink-0">
+                <Package className="h-5 w-5 text-brand-navy" />
               </div>
-              
+              <div>
+                <h1 className="page-title text-foreground">Orders</h1>
+                <p className="text-sm text-muted-foreground">View and manage all your orders</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
               {/* Notification Bell */}
               <Button variant="ghost" size="icon" className="relative">
                 <Bell className="h-5 w-5 text-muted-foreground" />
@@ -34,9 +33,17 @@ export default function OrdersPage() {
                   3
                 </Badge>
               </Button>
+              
+              {/* Export Button */}
+              <Button variant="outline" size="sm" className="gap-2">
+                <Download className="h-4 w-4" />
+                Export
+              </Button>
             </div>
-          </Card>
+          </div>
+        </header>
 
+        <main className="flex-1 p-6">
           <OrdersList />
         </main>
       </div>

@@ -271,7 +271,7 @@ export function OrdersList() {
                 <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
                   Items
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">
+                <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right w-[140px]">
                   Total
                 </TableHead>
                 <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
@@ -309,7 +309,7 @@ export function OrdersList() {
                     <TableCell className="text-muted-foreground text-right">
                       <span className="numeric">{order.items}</span> items
                     </TableCell>
-                    <TableCell className="font-medium text-foreground numeric text-right">
+                    <TableCell className="text-right tabular-nums whitespace-nowrap font-medium text-foreground">
                       {order.total}
                     </TableCell>
                     <TableCell>

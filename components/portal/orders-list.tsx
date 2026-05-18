@@ -350,17 +350,17 @@ export function OrdersList() {
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <Table className="w-auto min-w-full">
+            <Table className="w-full">
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-b border-border">
-                  <TableHead className="table-header text-muted-foreground pl-4 w-[170px]">
+                  <TableHead className="table-header text-muted-foreground pl-4 w-[13%]">
                     Order
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[140px]">
+                  <TableHead className="table-header text-muted-foreground w-[13%]">
                     PO Number
                   </TableHead>
                   <TableHead 
-                    className="table-header text-muted-foreground cursor-pointer select-none w-[170px]"
+                    className="table-header text-muted-foreground cursor-pointer select-none w-[13%]"
                     onClick={() => toggleSort("orderDate")}
                   >
                     <div className="flex items-center gap-1">
@@ -371,19 +371,19 @@ export function OrdersList() {
                       )} />
                     </div>
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground text-right w-[90px]">
+                  <TableHead className="table-header text-muted-foreground w-[13%]">
                     Items
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground text-right w-[140px]">
+                  <TableHead className="table-header text-muted-foreground w-[13%]">
                     Total
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[160px]">
+                  <TableHead className="table-header text-muted-foreground w-[13%]">
                     Status
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[160px]">
+                  <TableHead className="table-header text-muted-foreground w-[13%]">
                     Est. Delivery
                   </TableHead>
-                  <TableHead className="w-auto"></TableHead>
+                  <TableHead className="w-[9%]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -393,28 +393,28 @@ export function OrdersList() {
                   return (
                     <TableRow 
                       key={order.id} 
-                      className="group cursor-pointer table-body h-[60px] hover:bg-muted/50 transition-colors"
+                      className="group cursor-pointer table-body h-[72px] hover:bg-muted/50 transition-colors"
                       onClick={() => handleRowClick(order.id)}
                     >
-                      <TableCell className="table-value-important text-foreground identifier pl-4 w-[170px]">
+                      <TableCell className="table-value-important text-foreground identifier pl-4">
                         {order.orderNumber}
                       </TableCell>
-                      <TableCell className="text-muted-foreground identifier w-[140px]">
+                      <TableCell className="text-muted-foreground identifier">
                         {order.poNumber}
                       </TableCell>
-                      <TableCell className="text-muted-foreground w-[170px]">
+                      <TableCell className="text-muted-foreground">
                         <div className="flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5" />
                           <span className="tabular-nums">{order.orderDate}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-right tabular-nums w-[90px]">
+                      <TableCell className="text-muted-foreground tabular-nums">
                         {order.items} items
                       </TableCell>
-                      <TableCell className="money text-foreground w-[140px]">
+                      <TableCell className="text-foreground font-medium tabular-nums">
                         {order.total}
                       </TableCell>
-                      <TableCell className="w-[160px]">
+                      <TableCell>
                         <Badge
                           variant="outline"
                           className={cn("gap-1 text-xs font-medium px-2 py-0.5", status.color)}
@@ -423,10 +423,10 @@ export function OrdersList() {
                           {status.label}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground tabular-nums w-[160px]">
+                      <TableCell className="text-muted-foreground tabular-nums">
                         {order.estimatedDelivery}
                       </TableCell>
-                      <TableCell className="pr-4 w-auto">
+                      <TableCell className="pr-4">
                         <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                       </TableCell>
                     </TableRow>

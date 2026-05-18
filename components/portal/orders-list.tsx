@@ -269,85 +269,82 @@ export function OrdersList() {
       <Card className="border border-border shadow-sm">
         <CardContent className="p-0">
           {/* Filter Row */}
-          <div className="grid min-h-[88px] grid-cols-[1fr_auto] items-center gap-6 px-6 border-b border-border">
-            {/* Left group */}
-            <div className="flex items-center gap-5">
-              {/* Search */}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Search by order or PO number"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-[320px] pl-9 h-11 bg-card border-border rounded-md"
-                />
-              </div>
-
-              {/* Filters Button */}
-              <Button variant="outline" size="sm" className="h-11 px-5 gap-2 bg-card">
-                <Filter className="h-4 w-4" />
-                Filters
-              </Button>
-
-              {/* Status Dropdown with floating label on border */}
-              <div className="relative flex h-11 items-center">
-                <span className="absolute left-3 top-0 z-10 -translate-y-1/2 bg-card px-1.5 text-xs text-muted-foreground">
-                  Status
-                </span>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-[180px] h-11 bg-card border-border">
-                    <SelectValue placeholder="All Statuses" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Statuses</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="processing">Processing</SelectItem>
-                    <SelectItem value="shipped">Shipped</SelectItem>
-                    <SelectItem value="delivered">Delivered</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Order Date Dropdown with floating label on border */}
-              <div className="relative flex h-11 items-center">
-                <span className="absolute left-3 top-0 z-10 -translate-y-1/2 bg-card px-1.5 text-xs text-muted-foreground">
-                  Order Date
-                </span>
-                <Select value={dateFilter} onValueChange={setDateFilter}>
-                  <SelectTrigger className="w-[170px] h-11 bg-card border-border">
-                    <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
-                    <SelectValue placeholder="All Dates" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Dates</SelectItem>
-                    <SelectItem value="today">Today</SelectItem>
-                    <SelectItem value="week">This Week</SelectItem>
-                    <SelectItem value="month">This Month</SelectItem>
-                    <SelectItem value="quarter">This Quarter</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+          <div className="flex items-center gap-5 px-6 py-6 border-b border-border">
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Search by order or PO number"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-[320px] pl-9 h-10 bg-card border-border rounded-md"
+              />
             </div>
 
-            {/* Right group */}
-            <div className="flex items-center gap-4">
-              {/* Clear Filters - always show */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={clearFilters}
-                className="h-11 gap-2 text-muted-foreground hover:text-foreground bg-card"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Clear filters
-              </Button>
+            {/* Filters Button */}
+            <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-card">
+              <Filter className="h-4 w-4" />
+              Filters
+            </Button>
 
-              {/* Results Count */}
-              <span className="text-sm font-semibold text-foreground">
-                {filteredOrders.length} results
+            {/* Status Dropdown with floating label on border */}
+            <div className="relative">
+              <span className="absolute -top-2.5 left-3 px-1.5 bg-card text-xs text-muted-foreground z-10">
+                Status
               </span>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[180px] h-10 bg-card border-border">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="processing">Processing</SelectItem>
+                  <SelectItem value="shipped">Shipped</SelectItem>
+                  <SelectItem value="delivered">Delivered</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
+
+            {/* Order Date Dropdown with floating label on border */}
+            <div className="relative">
+              <span className="absolute -top-2.5 left-3 px-1.5 bg-card text-xs text-muted-foreground z-10">
+                Order Date
+              </span>
+              <Select value={dateFilter} onValueChange={setDateFilter}>
+                <SelectTrigger className="w-[170px] h-10 bg-card border-border">
+                  <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
+                  <SelectValue placeholder="All Dates" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Dates</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="week">This Week</SelectItem>
+                  <SelectItem value="month">This Month</SelectItem>
+                  <SelectItem value="quarter">This Quarter</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Spacer */}
+            <div className="flex-1" />
+
+            {/* Clear Filters - always show */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={clearFilters}
+              className="h-10 gap-2 text-muted-foreground hover:text-foreground bg-card"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Clear filters
+            </Button>
+
+            {/* Results Count */}
+            <span className="text-sm font-semibold text-foreground">
+              {filteredOrders.length} results
+            </span>
           </div>
 
           {/* Table */}

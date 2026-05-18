@@ -205,8 +205,8 @@ export function OrdersList() {
         <Card className="border border-border shadow-sm">
           <CardContent className="p-5">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 rounded-xl bg-brand-blue/10 flex items-center justify-center flex-shrink-0">
-                <Package className="h-6 w-6 text-brand-blue" />
+              <div className="h-14 w-14 rounded-xl bg-brand-blue/10 flex items-center justify-center flex-shrink-0">
+                <Package className="h-7 w-7 text-brand-blue" />
               </div>
               <div className="flex flex-col">
                 <p className="text-3xl font-bold text-foreground">{totalOrders}</p>
@@ -221,8 +221,8 @@ export function OrdersList() {
         <Card className="border border-border shadow-sm">
           <CardContent className="p-5">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 rounded-xl bg-brand-orange/10 flex items-center justify-center flex-shrink-0">
-                <Clock className="h-6 w-6 text-brand-orange" />
+              <div className="h-14 w-14 rounded-xl bg-brand-orange/10 flex items-center justify-center flex-shrink-0">
+                <Clock className="h-7 w-7 text-brand-orange" />
               </div>
               <div className="flex flex-col">
                 <p className="text-3xl font-bold text-foreground">{processingCount}</p>
@@ -237,8 +237,8 @@ export function OrdersList() {
         <Card className="border border-border shadow-sm">
           <CardContent className="p-5">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 rounded-xl bg-brand-blue/10 flex items-center justify-center flex-shrink-0">
-                <Truck className="h-6 w-6 text-brand-blue" />
+              <div className="h-14 w-14 rounded-xl bg-brand-blue/10 flex items-center justify-center flex-shrink-0">
+                <Truck className="h-7 w-7 text-brand-blue" />
               </div>
               <div className="flex flex-col">
                 <p className="text-3xl font-bold text-foreground">{inTransitCount}</p>
@@ -253,8 +253,8 @@ export function OrdersList() {
         <Card className="border border-border shadow-sm">
           <CardContent className="p-5">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 rounded-xl bg-brand-teal/10 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="h-6 w-6 text-brand-teal" />
+              <div className="h-14 w-14 rounded-xl bg-brand-teal/10 flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 className="h-7 w-7 text-brand-teal" />
               </div>
               <div className="flex flex-col">
                 <p className="text-3xl font-bold text-foreground">{deliveredCount}</p>

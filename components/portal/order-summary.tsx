@@ -333,13 +333,13 @@ function OverviewTab({
 
       {/* Order Fulfillment Progress - Full Width */}
       <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-0 pt-4">
           <CardTitle className="card-title text-foreground">
-            Order Fulfillment Progress
+            Order fulfillment progress
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-start justify-between pt-2">
+        <CardContent className="pt-2 pb-4">
+          <div className="flex items-start justify-between">
             {orderData.milestones.map((milestone, index) => {
               const Icon = stepIcons[index]
               const isLast = index === orderData.milestones.length - 1
@@ -402,7 +402,7 @@ function OverviewTab({
                 <div className="flex items-center gap-2">
                   <Package className="h-5 w-5 text-brand-blue" />
                   <CardTitle className="card-title text-foreground">
-                    Line Items Shipment Summary
+                    Line item status
                   </CardTitle>
                 </div>
                 <Button 
@@ -535,7 +535,7 @@ function OverviewTab({
               <div className="flex items-center gap-2">
                 <MapPin className="h-5 w-5 text-brand-blue" />
                 <CardTitle className="card-title text-foreground">
-                  Order Details
+                  Order details
                 </CardTitle>
               </div>
             </CardHeader>

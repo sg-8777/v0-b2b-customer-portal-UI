@@ -3,7 +3,6 @@
 import { useState } from "react"
 import Link from "next/link"
 import {
-  ArrowLeft,
   Package,
   Truck,
   FileText,
@@ -41,6 +40,8 @@ import {
 
 interface OrderSummaryProps {
   orderId: string
+  activeTab: string
+  onTabChange: (tab: string) => void
 }
 
 // Mock order data based on the mockups
@@ -206,13 +207,6 @@ const orderData = {
     processingUnits: 6,
   },
 }
-
-const tabs = [
-  { id: "overview", label: "Overview" },
-  { id: "line-items", label: "Line Items", count: 5 },
-  { id: "shipments", label: "Shipments", count: 2 },
-  { id: "documents", label: "Documents", count: 3, hasNew: true },
-]
 
 function getStatusBadge(status: string) {
   switch (status) {
@@ -952,97 +946,41 @@ function DocumentsTab() {
   )
 }
 
-export function OrderSummary({ orderId }: OrderSummaryProps) {
-  const [activeTab, setActiveTab] = useState("overview")
+export function OrderSummary({ orderId, activeTab, onTabChange }: OrderSummaryProps) {
   const [expandedShipmentId, setExpandedShipmentId] = useState<string | null>(null)
 
   const handleNavigateToShipments = () => {
-    setActiveTab("shipments")
+    onTabChange("shipments")
   }
 
   const handleNavigateToShipment = (shipmentId: string) => {
     // Convert "S1" to "1" format
     const normalizedId = shipmentId.replace("S", "")
     setExpandedShipmentId(normalizedId)
-    setActiveTab("shipments")
+    onTabChange("shipments")
   }
 
   const handleNavigateToLineItems = () => {
-    setActiveTab("line-items")
+    onTabChange("line-items")
   }
 
   const handleNavigateToDocuments = () => {
-    setActiveTab("documents")
+    onTabChange("documents")
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <Link 
-          href="/" 
-          className="inline-flex items-center gap-1 text-sm text-brand-blue hover:underline mb-4"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to orders
-        </Link>
-        
-        <div className="flex items-center gap-3">
-          <h1 className="page-title text-foreground">
-            Order <span className="identifier">{orderData.id}</span>
-          </h1>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="border-b border-border">
-        <nav className="flex gap-8">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "relative py-3 text-sm font-medium transition-colors",
-                activeTab === tab.id
-                  ? "text-brand-blue"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span className="flex items-center gap-1.5">
-                {tab.label}
-                {tab.count !== undefined && (
-                  <span className={cn(
-                    "text-xs",
-                    activeTab === tab.id ? "text-brand-blue" : "text-muted-foreground"
-                  )}>
-                    {tab.count}
-                  </span>
-                )}
-                {tab.hasNew && (
-                  <span className="text-xs text-brand-orange">new</span>
-                )}
-              </span>
-              {activeTab === tab.id && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-blue" />
-              )}
-            </button>
-          ))}
-        </nav>
-      </div>
-
+    <div>
       {/* Tab Content */}
-      <div>
-        {activeTab === "overview" && (
-          <OverviewTab 
-            onNavigateToShipments={handleNavigateToShipments}
-            onNavigateToLineItems={handleNavigateToLineItems}
-            onNavigateToDocuments={handleNavigateToDocuments}
-          />
-        )}
-        {activeTab === "line-items" && <LineItemsTab onNavigateToShipment={handleNavigateToShipment} />}
-        {activeTab === "shipments" && <ShipmentsTab expandedShipmentId={expandedShipmentId} />}
-        {activeTab === "documents" && <DocumentsTab />}
-      </div>
+      {activeTab === "overview" && (
+        <OverviewTab 
+          onNavigateToShipments={handleNavigateToShipments}
+          onNavigateToLineItems={handleNavigateToLineItems}
+          onNavigateToDocuments={handleNavigateToDocuments}
+        />
+      )}
+      {activeTab === "line-items" && <LineItemsTab onNavigateToShipment={handleNavigateToShipment} />}
+      {activeTab === "shipments" && <ShipmentsTab expandedShipmentId={expandedShipmentId} />}
+      {activeTab === "documents" && <DocumentsTab />}
     </div>
   )
 }

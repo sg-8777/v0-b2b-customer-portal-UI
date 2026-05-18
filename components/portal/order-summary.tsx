@@ -245,7 +245,7 @@ function OverviewTab({
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2">
             <CircleCheck className="h-5 w-5 text-brand-blue" />
-            <CardTitle className="text-base font-semibold text-foreground">
+            <CardTitle className="text-lg font-semibold text-foreground">
               Order Fulfillment Progress
             </CardTitle>
           </div>
@@ -312,7 +312,7 @@ function OverviewTab({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Package className="h-5 w-5 text-brand-blue" />
-                  <CardTitle className="text-base font-semibold text-foreground">
+                  <CardTitle className="text-lg font-semibold text-foreground">
                     Line Items
                   </CardTitle>
                 </div>
@@ -372,7 +372,7 @@ function OverviewTab({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Truck className="h-5 w-5 text-brand-blue" />
-                  <CardTitle className="text-base font-semibold text-foreground">
+                  <CardTitle className="text-lg font-semibold text-foreground">
                     Shipments
                   </CardTitle>
                 </div>
@@ -438,7 +438,7 @@ function OverviewTab({
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
                 <ClipboardList className="h-5 w-5 text-brand-blue" />
-                <CardTitle className="text-base font-semibold text-foreground">
+                <CardTitle className="text-lg font-semibold text-foreground">
                   Order Details
                 </CardTitle>
               </div>
@@ -492,7 +492,7 @@ function OverviewTab({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="h-5 w-5 text-brand-blue" />
-                  <CardTitle className="text-base font-semibold text-foreground">
+                  <CardTitle className="text-lg font-semibold text-foreground">
                     Documents
                   </CardTitle>
                 </div>

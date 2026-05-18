@@ -3,7 +3,6 @@
 import { useState } from "react"
 import Link from "next/link"
 import {
-  ArrowLeft,
   Package,
   Truck,
   FileText,
@@ -21,6 +20,11 @@ import {
   Settings,
   PackageCheck,
   TruckIcon,
+  Calendar,
+  DollarSign,
+  Briefcase,
+  User,
+  Check,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -37,6 +41,8 @@ import {
 
 interface OrderSummaryProps {
   orderId: string
+  activeTab: string
+  onTabChange: (tab: string) => void
 }
 
 // Mock order data based on the mockups
@@ -203,13 +209,6 @@ const orderData = {
   },
 }
 
-const tabs = [
-  { id: "overview", label: "Overview" },
-  { id: "line-items", label: "Line Items", count: 5 },
-  { id: "shipments", label: "Shipments", count: 2 },
-  { id: "documents", label: "Documents", count: 3, hasNew: true },
-]
-
 function getStatusBadge(status: string) {
   switch (status) {
     case "shipped":
@@ -251,10 +250,12 @@ function ShipmentBadge({
 
 function OverviewTab({ 
   onNavigateToShipments, 
+  onNavigateToShipment,
   onNavigateToLineItems,
   onNavigateToDocuments 
 }: { 
   onNavigateToShipments: () => void
+  onNavigateToShipment: (shipmentId: string) => void
   onNavigateToLineItems: () => void
   onNavigateToDocuments: () => void
 }) {
@@ -265,25 +266,90 @@ function OverviewTab({
 
   // Icons for each milestone step (4 steps)
   const stepIcons = [ClipboardList, Settings, Truck, PackageCheck]
+
+  // Get estimated delivery from last milestone
+  const estDelivery = orderData.milestones.find(m => m.step === "Delivered")?.date?.replace("Est. ", "") || "TBD"
   
   return (
     <div className="space-y-6">
+      {/* Top Order Summary Card - Horizontal with icon tiles */}
+      <Card className="border-0 shadow-sm">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between divide-x divide-border">
+            {/* Customer PO */}
+            <div className="flex items-center gap-3 flex-1 pr-6">
+              <div className="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center shrink-0">
+                <FileText className="h-5 w-5 text-brand-blue" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Customer PO</p>
+                <p className="text-sm font-semibold text-foreground identifier">{orderData.poNumber}</p>
+              </div>
+            </div>
+            
+            {/* Order Date */}
+            <div className="flex items-center gap-3 flex-1 px-6">
+              <div className="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center shrink-0">
+                <Calendar className="h-5 w-5 text-brand-blue" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Order Date</p>
+                <p className="text-sm font-semibold text-foreground">{orderData.orderDate}</p>
+              </div>
+            </div>
+            
+            {/* Order Total */}
+            <div className="flex items-center gap-3 flex-1 px-6">
+              <div className="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center shrink-0">
+                <DollarSign className="h-5 w-5 text-brand-blue" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Order Total</p>
+                <p className="text-sm font-semibold text-foreground tabular-nums">${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+              </div>
+            </div>
+            
+            {/* Project / Job */}
+            <div className="flex items-center gap-3 flex-1 px-6">
+              <div className="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center shrink-0">
+                <Briefcase className="h-5 w-5 text-brand-blue" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Project / Job</p>
+                <p className="text-sm font-semibold text-foreground">{orderData.projectName}</p>
+              </div>
+            </div>
+            
+            {/* Est. Delivery */}
+            <div className="flex items-center gap-3 flex-1 pl-6">
+              <div className="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center shrink-0">
+                <Truck className="h-5 w-5 text-brand-blue" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Est. Delivery</p>
+                <p className="text-sm font-semibold text-foreground">{estDelivery}</p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Order Fulfillment Progress - Full Width */}
       <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-2">
-          <div className="flex items-center gap-2">
-            <CircleCheck className="h-5 w-5 text-brand-blue" />
-            <CardTitle className="card-title text-foreground">
-              Order Fulfillment Progress
-            </CardTitle>
-          </div>
+        <CardHeader className="pb-0 pt-4">
+          <CardTitle className="card-title text-foreground">
+            Order fulfillment progress
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2 pb-4">
           <div className="flex items-start justify-between">
             {orderData.milestones.map((milestone, index) => {
               const Icon = stepIcons[index]
               const isLast = index === orderData.milestones.length - 1
               const showPartialBadge = milestone.current && orderData.status === "partially_shipped"
+              // Line should be blue only if the NEXT step is completed or current
+              const nextMilestone = orderData.milestones[index + 1]
+              const lineIsComplete = nextMilestone?.completed || nextMilestone?.current
               return (
                 <div key={milestone.step} className="flex-1 flex flex-col items-center relative">
                   {/* Connector line */}
@@ -291,27 +357,35 @@ function OverviewTab({
                     <div 
                       className={cn(
                         "absolute top-5 left-[calc(50%+20px)] right-0 h-0.5",
-                        milestone.completed ? "bg-brand-blue" : "bg-muted"
+                        lineIsComplete ? "bg-brand-blue" : "bg-muted"
                       )}
                       style={{ width: 'calc(100% - 40px)' }}
                     />
                   )}
-                  {/* Status badge above current step */}
+                  {/* Partially shipped badge - positioned above the current step */}
                   {showPartialBadge && (
                     <Badge className="absolute -top-6 bg-brand-orange/10 text-brand-orange border-brand-orange/20 text-xs">
                       Partially shipped
                     </Badge>
                   )}
                   {/* Icon circle */}
-                  <div className={cn(
-                    "h-10 w-10 rounded-full flex items-center justify-center z-10",
-                    milestone.current 
-                      ? "bg-brand-orange text-white" 
-                      : milestone.completed 
-                        ? "bg-brand-blue text-white" 
-                        : "bg-muted text-muted-foreground"
-                  )}>
-                    <Icon className="h-5 w-5" />
+                  <div className="relative">
+                    <div className={cn(
+                      "h-10 w-10 rounded-full flex items-center justify-center z-10",
+                      milestone.current 
+                        ? "bg-brand-orange text-white" 
+                        : milestone.completed 
+                          ? "bg-brand-blue text-white" 
+                          : "bg-muted text-muted-foreground"
+                    )}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    {/* Green checkmark for completed steps */}
+                    {milestone.completed && !milestone.current && (
+                      <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-green-500 flex items-center justify-center border-2 border-white">
+                        <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
+                      </div>
+                    )}
                   </div>
                   {/* Label */}
                   <p className={cn(
@@ -331,26 +405,35 @@ function OverviewTab({
         </CardContent>
       </Card>
 
+      {/* Two Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column */}
         <div className="space-y-6">
-          {/* Line Items Progress */}
-          <Card className="border-0 shadow-sm">
+          {/* Line Items Shipment Summary */}
+          <Card 
+            className="border-0 shadow-sm cursor-pointer hover:bg-muted/30 transition-colors"
+            onClick={onNavigateToLineItems}
+            role="button"
+            aria-label="View line items"
+          >
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Package className="h-5 w-5 text-brand-blue" />
                   <CardTitle className="card-title text-foreground">
-                    Line Items
+                    Line item status
                   </CardTitle>
                 </div>
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  onClick={onNavigateToLineItems}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onNavigateToLineItems()
+                  }}
                   className="text-brand-blue hover:text-brand-blue hover:bg-brand-blue/5 -mr-2"
                 >
-                  View all
+                  View line items
                 </Button>
               </div>
             </CardHeader>
@@ -414,16 +497,18 @@ function OverviewTab({
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-1">
               {orderData.shipments.map((shipment) => (
                 <div 
                   key={shipment.id} 
-                  className="flex items-center justify-between py-2 cursor-pointer hover:bg-muted/50 rounded px-2 -mx-2 transition-colors"
-                  onClick={onNavigateToShipments}
+                  className="flex items-center justify-between py-3 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                  onClick={() => onNavigateToShipment(shipment.id)}
+                  role="button"
+                  aria-label={`View shipment ${shipment.number} details`}
                 >
                   <div className="flex items-center gap-3">
                     <div className={cn(
-                      "h-8 w-8 rounded-full flex items-center justify-center shrink-0",
+                      "h-9 w-9 rounded-full flex items-center justify-center shrink-0",
                       shipment.status === "in_transit" ? "bg-brand-orange/10" : "bg-muted"
                     )}>
                       {shipment.status === "in_transit" ? (
@@ -434,10 +519,10 @@ function OverviewTab({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="table-value text-foreground text-sm">Shipment <span className="identifier">{shipment.number}</span></p>
+                        <p className="text-sm font-semibold text-foreground">Shipment <span className="identifier">{shipment.number}</span></p>
                         {getStatusBadge(shipment.status)}
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {shipment.carrier} · ETA {shipment.eta}
                       </p>
                     </div>
@@ -448,9 +533,15 @@ function OverviewTab({
                       target="_blank" 
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="text-sm text-brand-blue hover:underline font-medium flex items-center gap-1"
                     >
-                      Track <ExternalLink className="h-3 w-3" />
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="text-brand-blue border-brand-blue/30 hover:bg-brand-blue/5 hover:text-brand-blue gap-1.5"
+                      >
+                        Track shipment
+                        <ExternalLink className="h-3 w-3" />
+                      </Button>
                     </a>
                   )}
                 </div>
@@ -461,49 +552,23 @@ function OverviewTab({
 
         {/* Right Column */}
         <div className="space-y-6">
-          {/* Order Details */}
+          {/* Order Details - Ship To and Contact only */}
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
-                <ClipboardList className="h-5 w-5 text-brand-blue" />
+                <MapPin className="h-5 w-5 text-brand-blue" />
                 <CardTitle className="card-title text-foreground">
-                  Order Details
+                  Order details
                 </CardTitle>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Order Info */}
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <p className="text-muted-foreground">Customer PO</p>
-                  <p className="table-value identifier text-foreground">{orderData.poNumber}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Order Date</p>
-                  <p className="font-medium text-foreground">{orderData.orderDate}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Order Total</p>
-                  <button 
-                    onClick={onNavigateToLineItems}
-                    className="table-value tabular-nums text-brand-blue hover:underline"
-                  >
-                    ${orderData.orderTotals.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                  </button>
-                </div>
-              </div>
-              
-              <div className="text-sm">
-                <p className="text-muted-foreground">Project / Job</p>
-                <p className="font-medium text-foreground">{orderData.projectName}</p>
-              </div>
-
-              <div className="border-t pt-4">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ship To</p>
-                <div className="flex items-start gap-2">
-                  <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+            <CardContent>
+              <div className="flex gap-8">
+                {/* Ship To */}
+                <div className="flex-1">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ship To</p>
                   <div className="text-sm">
-                    <p className="font-medium text-foreground">{orderData.shipTo.company}</p>
+                    <p className="font-semibold text-foreground">{orderData.shipTo.company}</p>
                     <p className="text-muted-foreground">{orderData.shipTo.street}</p>
                     <p className="text-muted-foreground">
                       {orderData.shipTo.city}, {orderData.shipTo.state} {orderData.shipTo.zip}
@@ -511,13 +576,17 @@ function OverviewTab({
                     <p className="text-muted-foreground">Attn: {orderData.shipTo.attn}</p>
                   </div>
                 </div>
-              </div>
 
-              <div className="border-t pt-4">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Order Notes</p>
-                <div className="text-sm">
-                  <p className="font-medium text-foreground">{orderData.shipTo.contactName}</p>
-                  <p className="text-muted-foreground tabular-nums">{orderData.shipTo.contactPhone}</p>
+                {/* Order Notes / Contact */}
+                <div className="flex-1 border-l pl-8">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Order Notes / Contact</p>
+                  <div className="flex items-start gap-2">
+                    <User className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                    <div className="text-sm">
+                      <p className="font-semibold text-foreground">{orderData.shipTo.contactName}</p>
+                      <p className="text-muted-foreground tabular-nums">{orderData.shipTo.contactPhone}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -543,14 +612,20 @@ function OverviewTab({
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-1">
               {orderData.documents.slice(0, 3).map((doc, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between py-2 group cursor-pointer hover:bg-muted/50 rounded px-2 -mx-2"
+                  className="flex items-center justify-between py-2.5 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                  onClick={() => {
+                    // In a real app, this would trigger a download
+                    console.log(`Downloading: ${doc.name}`)
+                  }}
+                  role="button"
+                  aria-label={`Download ${doc.name}`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center text-xs font-medium text-red-600">
+                    <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center text-xs font-medium text-red-600 shrink-0">
                       PDF
                     </div>
                     <span className="text-sm font-medium text-foreground">{doc.name}</span>
@@ -560,9 +635,7 @@ function OverviewTab({
                       </Badge>
                     )}
                   </div>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100">
-                    <Download className="h-4 w-4" />
-                  </Button>
+                  <Download className="h-4 w-4 text-muted-foreground" />
                 </div>
               ))}
             </CardContent>
@@ -903,97 +976,42 @@ function DocumentsTab() {
   )
 }
 
-export function OrderSummary({ orderId }: OrderSummaryProps) {
-  const [activeTab, setActiveTab] = useState("overview")
+export function OrderSummary({ orderId, activeTab, onTabChange }: OrderSummaryProps) {
   const [expandedShipmentId, setExpandedShipmentId] = useState<string | null>(null)
 
   const handleNavigateToShipments = () => {
-    setActiveTab("shipments")
+    onTabChange("shipments")
   }
 
   const handleNavigateToShipment = (shipmentId: string) => {
     // Convert "S1" to "1" format
     const normalizedId = shipmentId.replace("S", "")
     setExpandedShipmentId(normalizedId)
-    setActiveTab("shipments")
+    onTabChange("shipments")
   }
 
   const handleNavigateToLineItems = () => {
-    setActiveTab("line-items")
+    onTabChange("line-items")
   }
 
   const handleNavigateToDocuments = () => {
-    setActiveTab("documents")
+    onTabChange("documents")
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <Link 
-          href="/" 
-          className="inline-flex items-center gap-1 text-sm text-brand-blue hover:underline mb-4"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to orders
-        </Link>
-        
-        <div className="flex items-center gap-3">
-          <h1 className="page-title text-foreground">
-            Order <span className="identifier">{orderData.id}</span>
-          </h1>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="border-b border-border">
-        <nav className="flex gap-8">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "relative py-3 text-sm font-medium transition-colors",
-                activeTab === tab.id
-                  ? "text-brand-blue"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span className="flex items-center gap-1.5">
-                {tab.label}
-                {tab.count !== undefined && (
-                  <span className={cn(
-                    "text-xs",
-                    activeTab === tab.id ? "text-brand-blue" : "text-muted-foreground"
-                  )}>
-                    {tab.count}
-                  </span>
-                )}
-                {tab.hasNew && (
-                  <span className="text-xs text-brand-orange">new</span>
-                )}
-              </span>
-              {activeTab === tab.id && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-blue" />
-              )}
-            </button>
-          ))}
-        </nav>
-      </div>
-
+    <div>
       {/* Tab Content */}
-      <div>
-        {activeTab === "overview" && (
-          <OverviewTab 
-            onNavigateToShipments={handleNavigateToShipments}
-            onNavigateToLineItems={handleNavigateToLineItems}
-            onNavigateToDocuments={handleNavigateToDocuments}
-          />
-        )}
-        {activeTab === "line-items" && <LineItemsTab onNavigateToShipment={handleNavigateToShipment} />}
-        {activeTab === "shipments" && <ShipmentsTab expandedShipmentId={expandedShipmentId} />}
-        {activeTab === "documents" && <DocumentsTab />}
-      </div>
+      {activeTab === "overview" && (
+        <OverviewTab 
+          onNavigateToShipments={handleNavigateToShipments}
+          onNavigateToShipment={handleNavigateToShipment}
+          onNavigateToLineItems={handleNavigateToLineItems}
+          onNavigateToDocuments={handleNavigateToDocuments}
+        />
+      )}
+      {activeTab === "line-items" && <LineItemsTab onNavigateToShipment={handleNavigateToShipment} />}
+      {activeTab === "shipments" && <ShipmentsTab expandedShipmentId={expandedShipmentId} />}
+      {activeTab === "documents" && <DocumentsTab />}
     </div>
   )
 }

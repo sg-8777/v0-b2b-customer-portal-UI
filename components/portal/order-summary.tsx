@@ -562,27 +562,30 @@ function OverviewTab({
                 </CardTitle>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Ship To */}
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ship To</p>
-                <div className="text-sm">
-                  <p className="font-semibold text-foreground">{orderData.shipTo.company}</p>
-                  <p className="text-muted-foreground">{orderData.shipTo.street}</p>
-                  <p className="text-muted-foreground">
-                    {orderData.shipTo.city}, {orderData.shipTo.state} {orderData.shipTo.zip}
-                  </p>
-                  <p className="text-muted-foreground">Attn: {orderData.shipTo.attn}</p>
-                </div>
-              </div>
-
-              <div className="border-t pt-4">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Order Notes / Contact</p>
-                <div className="flex items-start gap-2">
-                  <User className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+            <CardContent>
+              <div className="flex gap-8">
+                {/* Ship To */}
+                <div className="flex-1">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ship To</p>
                   <div className="text-sm">
-                    <p className="font-semibold text-foreground">{orderData.shipTo.contactName}</p>
-                    <p className="text-muted-foreground tabular-nums">{orderData.shipTo.contactPhone}</p>
+                    <p className="font-semibold text-foreground">{orderData.shipTo.company}</p>
+                    <p className="text-muted-foreground">{orderData.shipTo.street}</p>
+                    <p className="text-muted-foreground">
+                      {orderData.shipTo.city}, {orderData.shipTo.state} {orderData.shipTo.zip}
+                    </p>
+                    <p className="text-muted-foreground">Attn: {orderData.shipTo.attn}</p>
+                  </div>
+                </div>
+
+                {/* Order Notes / Contact */}
+                <div className="flex-1 border-l pl-8">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Order Notes / Contact</p>
+                  <div className="flex items-start gap-2">
+                    <User className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                    <div className="text-sm">
+                      <p className="font-semibold text-foreground">{orderData.shipTo.contactName}</p>
+                      <p className="text-muted-foreground tabular-nums">{orderData.shipTo.contactPhone}</p>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -6,7 +6,6 @@ import {
   Package,
   Search,
   Filter,
-  ChevronRight,
   ChevronDown,
   Calendar,
   Clock,
@@ -341,21 +340,35 @@ export function OrdersList() {
               <RotateCcw className="h-4 w-4" />
               Clear filters
             </Button>
+
+            {/* Results Count */}
+            <span className="text-sm font-semibold text-foreground">
+              {filteredOrders.length} results
+            </span>
           </div>
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <Table className="w-full">
+            <Table className="w-full table-fixed">
+              <colgroup>
+                <col className="w-[190px]" />
+                <col className="w-[160px]" />
+                <col className="w-[190px]" />
+                <col className="w-[130px]" />
+                <col className="w-[150px]" />
+                <col className="w-[180px]" />
+                <col className="w-[190px]" />
+              </colgroup>
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-b border-border">
-                  <TableHead className="table-header text-muted-foreground pl-4 w-[13%]">
+                  <TableHead className="table-header text-muted-foreground pl-4">
                     Order
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[13%]">
+                  <TableHead className="table-header text-muted-foreground">
                     PO Number
                   </TableHead>
                   <TableHead 
-                    className="table-header text-muted-foreground cursor-pointer select-none w-[13%]"
+                    className="table-header text-muted-foreground cursor-pointer select-none"
                     onClick={() => toggleSort("orderDate")}
                   >
                     <div className="flex items-center gap-1">
@@ -366,19 +379,18 @@ export function OrdersList() {
                       )} />
                     </div>
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[13%]">
+                  <TableHead className="table-header text-muted-foreground">
                     Items
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[13%]">
+                  <TableHead className="table-header text-muted-foreground">
                     Total
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[13%]">
+                  <TableHead className="table-header text-muted-foreground">
                     Status
                   </TableHead>
-                  <TableHead className="table-header text-muted-foreground w-[13%]">
+                  <TableHead className="table-header text-muted-foreground">
                     Est. Delivery
                   </TableHead>
-                  <TableHead className="w-[9%]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -406,7 +418,7 @@ export function OrdersList() {
                       <TableCell className="text-muted-foreground tabular-nums">
                         {order.items} items
                       </TableCell>
-                      <TableCell className="text-foreground font-medium tabular-nums">
+                      <TableCell className="money text-foreground">
                         {order.total}
                       </TableCell>
                       <TableCell>
@@ -420,9 +432,6 @@ export function OrdersList() {
                       </TableCell>
                       <TableCell className="text-muted-foreground tabular-nums">
                         {order.estimatedDelivery}
-                      </TableCell>
-                      <TableCell className="pr-4">
-                        <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                       </TableCell>
                     </TableRow>
                   )

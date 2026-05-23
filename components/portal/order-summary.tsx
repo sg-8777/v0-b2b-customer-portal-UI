@@ -25,6 +25,8 @@ import {
   Briefcase,
   User,
   Check,
+  Upload,
+  X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -752,15 +754,21 @@ function LineItemsTab({ onNavigateToShipment }: { onNavigateToShipment: (shipmen
 function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof orderData.shipments[0], defaultExpanded?: boolean }) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
   
+  const handleToggle = () => setIsExpanded(!isExpanded)
+  
   return (
-    <Card 
-      className={cn(
-        "border-0 shadow-sm overflow-hidden cursor-pointer transition-colors",
-        !isExpanded && "hover:bg-muted/30"
-      )}
-      onClick={() => setIsExpanded(!isExpanded)}
-    >
-      <div className="p-4">
+    <Card className="border border-border shadow-sm overflow-hidden">
+      {/* Card Header - Always visible */}
+      <div 
+        className={cn(
+          "p-4 cursor-pointer transition-colors",
+          !isExpanded && "hover:bg-muted/30"
+        )}
+        onClick={handleToggle}
+        role="button"
+        aria-expanded={isExpanded}
+        aria-label={`Shipment ${shipment.number}, ${isExpanded ? 'collapse' : 'expand'}`}
+      >
         <div className="flex items-start gap-3">
           {/* Icon */}
           <div className={cn(
@@ -776,149 +784,154 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
           
           {/* Content */}
           <div className="flex-1 min-w-0">
-            {/* Top row: Shipment name + status + chevron */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <p className="font-semibold text-foreground">Shipment <span className="identifier">{shipment.number}</span></p>
-                {getStatusBadge(shipment.status)}
-              </div>
-              <ChevronDown className={cn(
-                "h-5 w-5 text-muted-foreground transition-transform shrink-0",
-                isExpanded && "rotate-180"
-              )} />
+            {/* Top row: Shipment name + status */}
+            <div className="flex items-center gap-2">
+              <p className="font-semibold text-foreground">Shipment <span className="identifier">{shipment.number}</span></p>
+              {getStatusBadge(shipment.status)}
             </div>
             
-            {/* Bottom row: Carrier + dates + track link */}
-            <div className="flex items-center gap-2 mt-1 text-sm flex-wrap">
-              <span className="text-foreground font-medium">{shipment.carrier}</span>
-              <span className="text-muted-foreground">·</span>
-              {shipment.shippedDate && (
-                <>
-                  <span className="text-muted-foreground">Shipped {shipment.shippedDate}</span>
-                  <span className="text-muted-foreground">·</span>
-                </>
-              )}
-              <span className="text-foreground font-medium">ETA {shipment.eta}</span>
-              {shipment.trackingNumber && shipment.trackingUrl && (
-                <>
-                  <span className="text-muted-foreground">·</span>
-                  <a 
-                    href={shipment.trackingUrl} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1 text-brand-blue hover:underline font-medium"
-                  >
-                    Track <ExternalLink className="h-3 w-3" />
-                  </a>
-                </>
-              )}
-            </div>
+            {/* Secondary line: Carrier + ETA only */}
+            <p className="text-sm text-muted-foreground mt-1">
+              {shipment.carrier || "Carrier TBD"} · ETA {shipment.eta}
+            </p>
+          </div>
+          
+          {/* Right side: Track button + Chevron */}
+          <div className="flex items-center gap-2 shrink-0">
+            {shipment.trackingNumber && shipment.trackingUrl && (
+              <a 
+                href={shipment.trackingUrl} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="text-brand-blue border-brand-blue/30 hover:bg-brand-blue/5 hover:text-brand-blue gap-1.5"
+                >
+                  Track shipment
+                  <ExternalLink className="h-3 w-3" />
+                </Button>
+              </a>
+            )}
+            <ChevronDown className={cn(
+              "h-5 w-5 text-muted-foreground transition-transform",
+              isExpanded && "rotate-180"
+            )} />
           </div>
         </div>
       </div>
       
+      {/* Expanded Content */}
       {isExpanded && (
-        <div className="px-4 pb-4 border-t">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-4">
+        <div className="px-4 pb-4 border-t border-border">
+          {/* Shipment Details Grid - only show fields with data */}
+          <div className="flex flex-wrap gap-x-12 gap-y-4 py-4">
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Carrier</p>
-              <p className="font-medium text-foreground">{shipment.carrierService || shipment.carrier}</p>
+              <p className="text-sm font-medium text-foreground">{shipment.carrierService || shipment.carrier || "Carrier TBD"}</p>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
-              {shipment.trackingNumber ? (
-                <Link href="#" className="table-value identifier text-brand-blue hover:underline flex items-center gap-1">
+            {shipment.trackingNumber && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
+                <a 
+                  href={shipment.trackingUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-sm identifier text-brand-blue hover:underline flex items-center gap-1"
+                >
                   {shipment.trackingNumber} <ExternalLink className="h-3 w-3" />
-                </Link>
-              ) : (
-                <p className="text-muted-foreground">—</p>
-              )}
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Shipped</p>
-              <p className="table-value text-foreground tabular-nums">{shipment.shippedDate || "—"}</p>
-            </div>
+                </a>
+              </div>
+            )}
+            {shipment.shippedDate && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Shipped</p>
+                <p className="text-sm text-foreground tabular-nums">{shipment.shippedDate}</p>
+              </div>
+            )}
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">ETA</p>
-              <p className="table-value text-foreground tabular-nums">{shipment.eta}</p>
+              <p className="text-sm text-foreground tabular-nums">{shipment.eta}</p>
             </div>
           </div>
           
-          {/* Contents Table */}
-          <div className="mt-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Package className="h-4 w-4 text-brand-blue" />
-              <p className="text-sm font-semibold text-foreground">Contents</p>
-            </div>
-            <div className="max-w-xl">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="table-header text-muted-foreground w-12">Line</TableHead>
-                    <TableHead className="table-header text-muted-foreground">Description</TableHead>
-                    <TableHead className="table-header text-muted-foreground text-right w-20">Qty</TableHead>
-                    <TableHead className="table-header text-muted-foreground w-12">UoM</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {shipment.contents.map((item, idx) => (
-                    <TableRow key={idx} className="hover:bg-transparent table-body">
-                      <TableCell className="text-muted-foreground tabular-nums">{item.line}</TableCell>
-                      <TableCell className="text-foreground">
-                        {item.description}
-                        {item.note && (
-                          <span className="text-brand-orange ml-1">({item.note})</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right table-value tabular-nums">{item.qty}</TableCell>
-                      <TableCell className="text-muted-foreground">{item.uom}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-          
-          {/* Documents Section */}
-          {shipment.documents && shipment.documents.length > 0 && (
-            <div className="mt-6 pt-4 border-t">
+          {/* Two-column layout: Contents + Documents */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 pt-2">
+            {/* Contents Table - Left column */}
+            <div>
               <div className="flex items-center gap-2 mb-3">
-                <FileText className="h-4 w-4 text-brand-blue" />
-                <p className="text-sm font-semibold text-foreground">Documents</p>
+                <Package className="h-4 w-4 text-brand-blue" />
+                <p className="text-sm font-semibold text-foreground">Contents</p>
               </div>
-              <div className="space-y-2">
-                {shipment.documents.map((doc, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center">
-                        <FileText className="h-4 w-4 text-red-600" />
+              <div className="border border-border rounded-lg overflow-hidden">
+                <Table className="table-fixed w-full">
+                  <colgroup>
+                    <col className="w-[60px]" />
+                    <col />
+                    <col className="w-[60px]" />
+                    <col className="w-[50px]" />
+                  </colgroup>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent border-b border-border bg-muted/30">
+                      <TableHead className="text-xs font-semibold text-muted-foreground uppercase pl-3">Line</TableHead>
+                      <TableHead className="text-xs font-semibold text-muted-foreground uppercase">Description</TableHead>
+                      <TableHead className="text-xs font-semibold text-muted-foreground uppercase">Qty</TableHead>
+                      <TableHead className="text-xs font-semibold text-muted-foreground uppercase pr-3">UOM</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {shipment.contents.map((item, idx) => (
+                      <TableRow key={idx} className="hover:bg-muted/40 transition-colors h-[48px]">
+                        <TableCell className="text-sm text-muted-foreground tabular-nums pl-3">{item.line}</TableCell>
+                        <TableCell className="text-sm text-foreground">
+                          {item.description}
+                          {item.note && (
+                            <span className="text-brand-orange ml-1">({item.note})</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm tabular-nums text-foreground">{item.qty}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground pr-3">{item.uom}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+            
+            {/* Documents - Right column */}
+            {shipment.documents && shipment.documents.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <FileText className="h-4 w-4 text-brand-blue" />
+                  <p className="text-sm font-semibold text-foreground">Documents</p>
+                </div>
+                <div className="space-y-1">
+                  {shipment.documents.map((doc, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        console.log(`Downloading: ${doc.name}`)
+                      }}
+                      role="button"
+                      aria-label={`Download ${doc.name}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded bg-red-100 flex items-center justify-center text-xs font-medium text-red-600 shrink-0">
+                          PDF
+                        </div>
+                        <span className="text-sm font-medium text-foreground">{doc.name}</span>
                       </div>
-                      <span className="text-sm font-medium text-foreground">{doc.name}</span>
+                      <Download className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100">
-                      <Download className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-
-          {shipment.trackingNumber && shipment.trackingUrl && (
-            <div className="mt-4 flex justify-end">
-              <a href={shipment.trackingUrl} target="_blank" rel="noopener noreferrer">
-                <Button className="bg-brand-blue hover:bg-brand-blue/90 gap-2">
-                  <Truck className="h-4 w-4" />
-                  Track shipment
-                  <ExternalLink className="h-4 w-4" />
-                </Button>
-              </a>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </Card>
@@ -940,35 +953,290 @@ function ShipmentsTab({ expandedShipmentId }: { expandedShipmentId: string | nul
 }
 
 function DocumentsTab() {
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
+  const [selectedDocType, setSelectedDocType] = useState("")
+  const [selectedRelatedTo, setSelectedRelatedTo] = useState("")
+  const [isDragging, setIsDragging] = useState(false)
+  const [selectedFile, setSelectedFile] = useState<string | null>(null)
+
+  // Documents data for the table
+  const documentsData = [
+    {
+      name: "Bill of lading",
+      type: "PDF",
+      relatedTo: "Shipment #1",
+      status: "New",
+      date: "May 8, 2026",
+      isNew: true,
+    },
+    {
+      name: "Shop drawing rev 3",
+      type: "PDF",
+      relatedTo: "Order SO-0845",
+      status: "Available",
+      date: "Apr 29, 2026",
+      isNew: false,
+    },
+    {
+      name: "Purchase order",
+      type: "PDF",
+      relatedTo: "Customer PO-23488",
+      status: "Available",
+      date: "Apr 28, 2026",
+      isNew: false,
+    },
+  ]
+
+  const documentTypes = [
+    "Purchase order",
+    "Bill of lading",
+    "Packing list",
+    "Shop drawing",
+    "Invoice",
+    "Other",
+  ]
+
+  const relatedToOptions = [
+    "Order SO-0845",
+    "Shipment #1",
+    "Shipment #2",
+    "Customer PO-23488",
+  ]
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(true)
+  }
+
+  const handleDragLeave = () => {
+    setIsDragging(false)
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(false)
+    // Mock file selection
+    setSelectedFile("uploaded-document.pdf")
+  }
+
+  const handleFileSelect = () => {
+    // Mock file selection
+    setSelectedFile("selected-document.pdf")
+  }
+
+  const handleUpload = () => {
+    // Mock upload - just close modal
+    setIsUploadModalOpen(false)
+    setSelectedFile(null)
+    setSelectedDocType("")
+    setSelectedRelatedTo("")
+  }
+
+  const handleCancel = () => {
+    setIsUploadModalOpen(false)
+    setSelectedFile(null)
+    setSelectedDocType("")
+    setSelectedRelatedTo("")
+  }
+
   return (
-    <Card className="border-0 shadow-sm">
-      <CardContent className="p-6">
-        <div className="space-y-2">
-          {orderData.documents.map((doc, index) => (
-            <div
-              key={index}
-              className="flex items-center justify-between p-4 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer"
-            >
-              <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded bg-red-100 flex items-center justify-center">
-                  <FileText className="h-5 w-5 text-red-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">{doc.name}</p>
-                  <p className="text-sm text-muted-foreground">{doc.type}</p>
-                </div>
-                {doc.isNew && (
-                  <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">New</Badge>
-                )}
+    <>
+      <Card className="border border-border shadow-sm">
+        <CardContent className="p-0">
+          {/* Card Header */}
+          <div className="px-6 py-4 border-b border-border">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">Documents</h3>
+                <p className="text-sm text-muted-foreground mt-0.5">Order files, shipment documents, and customer documents</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <Download className="h-4 w-4" />
+              <Button 
+                onClick={() => setIsUploadModalOpen(true)}
+                className="bg-brand-blue hover:bg-brand-blue/90 gap-2"
+              >
+                <Upload className="h-4 w-4" />
+                Upload document
               </Button>
             </div>
-          ))}
+          </div>
+
+          {/* Documents Table */}
+          <div className="overflow-x-auto">
+            <Table className="w-full table-fixed">
+              <colgroup>
+                <col className="w-[280px]" />
+                <col className="w-[80px]" />
+                <col className="w-[180px]" />
+                <col className="w-[100px]" />
+                <col className="w-[120px]" />
+                <col className="w-[100px]" />
+              </colgroup>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent border-b border-border">
+                  <TableHead className="table-header text-muted-foreground pl-6">Document</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Type</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Related to</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Status</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Date</TableHead>
+                  <TableHead className="table-header text-muted-foreground pr-6">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {documentsData.map((doc, index) => (
+                  <TableRow 
+                    key={index} 
+                    className="hover:bg-muted/40 transition-colors h-[72px] cursor-pointer"
+                    onClick={() => console.log(`Opening preview for: ${doc.name}`)}
+                  >
+                    <TableCell className="pl-6">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded bg-red-100 flex items-center justify-center text-xs font-semibold text-red-600 shrink-0">
+                          PDF
+                        </div>
+                        <span className="font-medium text-foreground">{doc.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{doc.type}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{doc.relatedTo}</TableCell>
+                    <TableCell>
+                      {doc.isNew ? (
+                        <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">New</Badge>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">{doc.status}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">{doc.date}</TableCell>
+                    <TableCell className="pr-6">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        className="gap-1.5 text-muted-foreground hover:text-foreground"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          console.log(`Downloading: ${doc.name}`)
+                        }}
+                      >
+                        <Download className="h-4 w-4" />
+                        Download
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Upload Document Modal */}
+      {isUploadModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/50" 
+            onClick={handleCancel}
+          />
+          
+          {/* Modal */}
+          <div className="relative bg-card rounded-lg shadow-xl w-full max-w-md mx-4 border border-border">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+              <h2 className="text-lg font-semibold text-foreground">Upload document</h2>
+              <button 
+                onClick={handleCancel}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            
+            {/* Modal Content */}
+            <div className="px-6 py-4 space-y-4">
+              {/* Drag and Drop Area */}
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={cn(
+                  "border-2 border-dashed rounded-lg p-8 text-center transition-colors",
+                  isDragging ? "border-brand-blue bg-brand-blue/5" : "border-border",
+                  selectedFile && "border-green-500 bg-green-50"
+                )}
+              >
+                {selectedFile ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <FileText className="h-5 w-5 text-green-600" />
+                    <span className="text-sm font-medium text-green-700">{selectedFile}</span>
+                  </div>
+                ) : (
+                  <>
+                    <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Drag and drop your file here, or
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={handleFileSelect}
+                    >
+                      Choose file
+                    </Button>
+                  </>
+                )}
+              </div>
+
+              {/* Document Type Dropdown */}
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Document type
+                </label>
+                <select
+                  value={selectedDocType}
+                  onChange={(e) => setSelectedDocType(e.target.value)}
+                  className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent"
+                >
+                  <option value="">Select type...</option>
+                  {documentTypes.map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Related To Dropdown */}
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Related to
+                </label>
+                <select
+                  value={selectedRelatedTo}
+                  onChange={(e) => setSelectedRelatedTo(e.target.value)}
+                  className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent"
+                >
+                  <option value="">Select...</option>
+                  {relatedToOptions.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
+              <Button variant="outline" onClick={handleCancel}>
+                Cancel
+              </Button>
+              <Button 
+                className="bg-brand-blue hover:bg-brand-blue/90"
+                onClick={handleUpload}
+                disabled={!selectedFile || !selectedDocType || !selectedRelatedTo}
+              >
+                Upload
+              </Button>
+            </div>
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      )}
+    </>
   )
 }
 

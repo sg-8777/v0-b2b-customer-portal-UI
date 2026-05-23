@@ -788,13 +788,9 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
               {getStatusBadge(shipment.status)}
             </div>
             
-            {/* Secondary line: Carrier, Tracking #, ETA */}
+            {/* Secondary line: Carrier + ETA only */}
             <p className="text-sm text-muted-foreground mt-1">
-              {shipment.carrier}
-              {shipment.trackingNumber && (
-                <> · Tracking # <span className="identifier">{shipment.trackingNumber}</span></>
-              )}
-              {" "}· ETA {shipment.eta}
+              {shipment.carrier || "Carrier TBD"} · ETA {shipment.eta}
             </p>
           </div>
           

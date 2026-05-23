@@ -824,15 +824,15 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
       {/* Expanded Content */}
       {isExpanded && (
         <div className="px-4 pb-4 border-t border-border">
-          {/* Shipment Details Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-4">
+          {/* Shipment Details Grid - only show fields with data */}
+          <div className="flex flex-wrap gap-x-12 gap-y-4 py-4">
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Carrier</p>
-              <p className="text-sm font-medium text-foreground">{shipment.carrierService || shipment.carrier}</p>
+              <p className="text-sm font-medium text-foreground">{shipment.carrierService || shipment.carrier || "Carrier TBD"}</p>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
-              {shipment.trackingNumber ? (
+            {shipment.trackingNumber && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Tracking #</p>
                 <a 
                   href={shipment.trackingUrl} 
                   target="_blank" 
@@ -841,14 +841,14 @@ function ShipmentCard({ shipment, defaultExpanded = false }: { shipment: typeof 
                 >
                   {shipment.trackingNumber} <ExternalLink className="h-3 w-3" />
                 </a>
-              ) : (
-                <p className="text-sm text-muted-foreground">—</p>
-              )}
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Shipped</p>
-              <p className="text-sm text-foreground tabular-nums">{shipment.shippedDate || "—"}</p>
-            </div>
+              </div>
+            )}
+            {shipment.shippedDate && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Shipped</p>
+                <p className="text-sm text-foreground tabular-nums">{shipment.shippedDate}</p>
+              </div>
+            )}
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">ETA</p>
               <p className="text-sm text-foreground tabular-nums">{shipment.eta}</p>

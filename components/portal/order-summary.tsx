@@ -25,6 +25,8 @@ import {
   Briefcase,
   User,
   Check,
+  Upload,
+  X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -951,35 +953,290 @@ function ShipmentsTab({ expandedShipmentId }: { expandedShipmentId: string | nul
 }
 
 function DocumentsTab() {
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
+  const [selectedDocType, setSelectedDocType] = useState("")
+  const [selectedRelatedTo, setSelectedRelatedTo] = useState("")
+  const [isDragging, setIsDragging] = useState(false)
+  const [selectedFile, setSelectedFile] = useState<string | null>(null)
+
+  // Documents data for the table
+  const documentsData = [
+    {
+      name: "Bill of lading",
+      type: "PDF",
+      relatedTo: "Shipment #1",
+      status: "New",
+      date: "May 8, 2026",
+      isNew: true,
+    },
+    {
+      name: "Shop drawing rev 3",
+      type: "PDF",
+      relatedTo: "Order SO-0845",
+      status: "Available",
+      date: "Apr 29, 2026",
+      isNew: false,
+    },
+    {
+      name: "Purchase order",
+      type: "PDF",
+      relatedTo: "Customer PO-23488",
+      status: "Available",
+      date: "Apr 28, 2026",
+      isNew: false,
+    },
+  ]
+
+  const documentTypes = [
+    "Purchase order",
+    "Bill of lading",
+    "Packing list",
+    "Shop drawing",
+    "Invoice",
+    "Other",
+  ]
+
+  const relatedToOptions = [
+    "Order SO-0845",
+    "Shipment #1",
+    "Shipment #2",
+    "Customer PO-23488",
+  ]
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(true)
+  }
+
+  const handleDragLeave = () => {
+    setIsDragging(false)
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(false)
+    // Mock file selection
+    setSelectedFile("uploaded-document.pdf")
+  }
+
+  const handleFileSelect = () => {
+    // Mock file selection
+    setSelectedFile("selected-document.pdf")
+  }
+
+  const handleUpload = () => {
+    // Mock upload - just close modal
+    setIsUploadModalOpen(false)
+    setSelectedFile(null)
+    setSelectedDocType("")
+    setSelectedRelatedTo("")
+  }
+
+  const handleCancel = () => {
+    setIsUploadModalOpen(false)
+    setSelectedFile(null)
+    setSelectedDocType("")
+    setSelectedRelatedTo("")
+  }
+
   return (
-    <Card className="border-0 shadow-sm">
-      <CardContent className="p-6">
-        <div className="space-y-2">
-          {orderData.documents.map((doc, index) => (
-            <div
-              key={index}
-              className="flex items-center justify-between p-4 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer"
-            >
-              <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded bg-red-100 flex items-center justify-center">
-                  <FileText className="h-5 w-5 text-red-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">{doc.name}</p>
-                  <p className="text-sm text-muted-foreground">{doc.type}</p>
-                </div>
-                {doc.isNew && (
-                  <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">New</Badge>
-                )}
+    <>
+      <Card className="border border-border shadow-sm">
+        <CardContent className="p-0">
+          {/* Card Header */}
+          <div className="px-6 py-4 border-b border-border">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">Documents</h3>
+                <p className="text-sm text-muted-foreground mt-0.5">Order files, shipment documents, and customer documents</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <Download className="h-4 w-4" />
+              <Button 
+                onClick={() => setIsUploadModalOpen(true)}
+                className="bg-brand-blue hover:bg-brand-blue/90 gap-2"
+              >
+                <Upload className="h-4 w-4" />
+                Upload document
               </Button>
             </div>
-          ))}
+          </div>
+
+          {/* Documents Table */}
+          <div className="overflow-x-auto">
+            <Table className="w-full table-fixed">
+              <colgroup>
+                <col className="w-[280px]" />
+                <col className="w-[80px]" />
+                <col className="w-[180px]" />
+                <col className="w-[100px]" />
+                <col className="w-[120px]" />
+                <col className="w-[100px]" />
+              </colgroup>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent border-b border-border">
+                  <TableHead className="table-header text-muted-foreground pl-6">Document</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Type</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Related to</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Status</TableHead>
+                  <TableHead className="table-header text-muted-foreground">Date</TableHead>
+                  <TableHead className="table-header text-muted-foreground pr-6">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {documentsData.map((doc, index) => (
+                  <TableRow 
+                    key={index} 
+                    className="hover:bg-muted/40 transition-colors h-[72px] cursor-pointer"
+                    onClick={() => console.log(`Opening preview for: ${doc.name}`)}
+                  >
+                    <TableCell className="pl-6">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded bg-red-100 flex items-center justify-center text-xs font-semibold text-red-600 shrink-0">
+                          PDF
+                        </div>
+                        <span className="font-medium text-foreground">{doc.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{doc.type}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{doc.relatedTo}</TableCell>
+                    <TableCell>
+                      {doc.isNew ? (
+                        <Badge className="bg-brand-orange/10 text-brand-orange border-brand-orange/20">New</Badge>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">{doc.status}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">{doc.date}</TableCell>
+                    <TableCell className="pr-6">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        className="gap-1.5 text-muted-foreground hover:text-foreground"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          console.log(`Downloading: ${doc.name}`)
+                        }}
+                      >
+                        <Download className="h-4 w-4" />
+                        Download
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Upload Document Modal */}
+      {isUploadModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/50" 
+            onClick={handleCancel}
+          />
+          
+          {/* Modal */}
+          <div className="relative bg-card rounded-lg shadow-xl w-full max-w-md mx-4 border border-border">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+              <h2 className="text-lg font-semibold text-foreground">Upload document</h2>
+              <button 
+                onClick={handleCancel}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            
+            {/* Modal Content */}
+            <div className="px-6 py-4 space-y-4">
+              {/* Drag and Drop Area */}
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={cn(
+                  "border-2 border-dashed rounded-lg p-8 text-center transition-colors",
+                  isDragging ? "border-brand-blue bg-brand-blue/5" : "border-border",
+                  selectedFile && "border-green-500 bg-green-50"
+                )}
+              >
+                {selectedFile ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <FileText className="h-5 w-5 text-green-600" />
+                    <span className="text-sm font-medium text-green-700">{selectedFile}</span>
+                  </div>
+                ) : (
+                  <>
+                    <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Drag and drop your file here, or
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={handleFileSelect}
+                    >
+                      Choose file
+                    </Button>
+                  </>
+                )}
+              </div>
+
+              {/* Document Type Dropdown */}
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Document type
+                </label>
+                <select
+                  value={selectedDocType}
+                  onChange={(e) => setSelectedDocType(e.target.value)}
+                  className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent"
+                >
+                  <option value="">Select type...</option>
+                  {documentTypes.map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Related To Dropdown */}
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Related to
+                </label>
+                <select
+                  value={selectedRelatedTo}
+                  onChange={(e) => setSelectedRelatedTo(e.target.value)}
+                  className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent"
+                >
+                  <option value="">Select...</option>
+                  {relatedToOptions.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
+              <Button variant="outline" onClick={handleCancel}>
+                Cancel
+              </Button>
+              <Button 
+                className="bg-brand-blue hover:bg-brand-blue/90"
+                onClick={handleUpload}
+                disabled={!selectedFile || !selectedDocType || !selectedRelatedTo}
+              >
+                Upload
+              </Button>
+            </div>
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      )}
+    </>
   )
 }
 
